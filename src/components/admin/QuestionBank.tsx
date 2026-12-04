@@ -113,7 +113,10 @@ export const QuestionBank: React.FC<QuestionBankProps> = ({
             <div className="w-8 h-8 bg-slate-50 rounded-full flex items-center justify-center text-slate-200">
                <PlusCircle className="w-6 h-6" />
             </div>
-            <p className="text-sm font-black text-slate-300">No Assessment Data</p>
+            <p className="text-sm font-black text-slate-300">No Official Questions Added</p>
+            <p className="max-w-sm text-[10px] font-bold leading-relaxed text-slate-400">
+              Add the approved nursing examination questions above. Students cannot access this module until it contains questions.
+            </p>
           </div>
         )}
       </div>

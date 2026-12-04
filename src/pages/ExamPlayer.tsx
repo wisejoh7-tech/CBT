@@ -286,72 +286,38 @@ export default function ExamPlayer() {
         let filteredExams: any[] = [];
 
         if (subjectNames.length > 0) {
-          const matchedExams: any[] = [];
-          for (const s of subjectNames) {
-            const matched = allExams.find((e: any) => isSubjectMatch(s, e.subject));
-            if (matched) {
-              if (!matchedExams.some(e => e.id === matched.id)) {
-                matchedExams.push(matched);
-              }
-            } else {
-              matchedExams.push({
-                id: `virtual-${encodeURIComponent(s)}`,
-                title: `${s} Module`,
-                subject: s,
-                durationMinutes: 30,
-                totalQuestions: 0,
-                isActive: true
-              });
-            }
-          }
-          filteredExams = matchedExams;
+          filteredExams = allExams.filter((exam: any) =>
+            exam.isActive &&
+            Number(exam.totalQuestions) > 0 &&
+            subjectNames.some((subject: string) => isSubjectMatch(subject, exam.subject))
+          );
         }
 
         if (filteredExams.length === 0 && examId && examId !== 'unified') {
-          const single = allExams.find((e: any) => e.id === examId);
+          const single = allExams.find((exam: any) =>
+            exam.id === examId && exam.isActive && Number(exam.totalQuestions) > 0
+          );
           if (single) filteredExams = [single];
         }
 
-        // Fallback: Show all exams
         if (filteredExams.length === 0) {
-          filteredExams = allExams;
-        }
-
-        if (filteredExams.length === 0) {
-          toast.error("No examination modules available.");
+          toast.error("No administrator-configured examination is available for your registered courses.");
           navigate('/dashboard');
           return;
         }
-
-        filteredExams.sort((a: any, b: any) => {
-          const s1 = a.subject?.toLowerCase() || '';
-          if (s1 === 'use of english' || s1 === 'english') return -1;
-          return 0;
-        });
 
         setExams(filteredExams);
 
         const qMap: Record<string, Question[]> = {};
         for (const exam of filteredExams) {
           let targetExamId = exam.id;
-          if (targetExamId.startsWith('virtual-')) {
-            const realExam = allExams.find((e: any) => isSubjectMatch(exam.subject, e.subject));
-            if (realExam) {
-              targetExamId = realExam.id;
-            }
-          }
-
-          if (targetExamId.startsWith('virtual-')) {
-            qMap[exam.id] = [];
+          const qRes = await apiFetch(getApiUrl(`/exams/${targetExamId}`), { headers: getHeaders() });
+          if (qRes.ok) {
+            const examData = await safeJsonResponse(qRes);
+            const randomizedQuestions = shuffleArray<Question>(examData?.questions || []);
+            qMap[exam.id] = randomizedQuestions;
           } else {
-            const qRes = await apiFetch(getApiUrl(`/exams/${targetExamId}`), { headers: getHeaders() });
-            if (qRes.ok) {
-              const examData = await safeJsonResponse(qRes);
-              const randomizedQuestions = shuffleArray<Question>(examData?.questions || []);
-              qMap[exam.id] = randomizedQuestions;
-            } else {
-              qMap[exam.id] = [];
-            }
+            qMap[exam.id] = [];
           }
         }
         setQuestionsByExam(qMap);

@@ -9,7 +9,6 @@ import { User } from "../entities/User";
 import { authenticateJWT, authorizeRoles } from "../middleware/auth";
 import {
   analyzeProctoringSnapshot,
-  generateBulkQuestionsFromSyllabus,
   generatePersonalizedStudyGuide,
   verifyCandidateIdentity,
 } from "../lib/gemini";
@@ -19,12 +18,36 @@ import { config } from "../lib/config";
 
 const router = Router();
 
+function validateQuestionPayload(payload: any): string | null {
+  if (!payload || typeof payload.text !== "string" || payload.text.trim().length < 3) {
+    return "Question text is required";
+  }
+  if (
+    !Array.isArray(payload.options) ||
+    payload.options.length !== 4 ||
+    payload.options.some((option: any) => typeof option !== "string" || !option.trim())
+  ) {
+    return "Exactly four non-empty answer options are required";
+  }
+  if (!Number.isInteger(payload.correctOptionIndex) || payload.correctOptionIndex < 0 || payload.correctOptionIndex > 3) {
+    return "A valid correct answer must be selected";
+  }
+  return null;
+}
+
 // --- EXAM ROUTES ---
 router.get("/", authenticateJWT, async (req, res) => {
   const exams = await AppDataSource.getRepository(Exam).find({
     order: { createdAt: "DESC" },
+    relations: { questions: true },
   });
-  res.json(exams);
+  const isStaff = ["admin", "super_admin", "reg_admin"].includes((req as any).user?.role);
+  if (isStaff) return res.json(exams);
+  res.json(
+    exams
+      .filter((exam) => exam.isActive && exam.questions?.length > 0)
+      .map(({ questions, ...exam }) => exam)
+  );
 });
 
 router.post("/", authenticateJWT, authorizeRoles("admin", "super_admin"), async (req: any, res) => {
@@ -71,16 +94,35 @@ router.get("/:id", authenticateJWT, async (req, res) => {
     relations: { questions: true },
   });
   if (!exam) return res.status(404).json({ message: "Exam not found" });
+  const isStaff = ["admin", "super_admin", "reg_admin"].includes((req as any).user?.role);
+  if (!isStaff && (!exam.isActive || !exam.questions?.length)) {
+    return res.status(403).json({ message: "This examination module is not available yet. Please contact the school administrator." });
+  }
+  if (!isStaff) {
+    const questionsForStudent = exam.questions.map(({ correctOptionIndex, explanation, ...question }) => question);
+    return res.json({ ...exam, questions: questionsForStudent });
+  }
   res.json(exam);
 });
 
 // --- QUESTION ROUTES ---
-router.post("/:id/questions", authenticateJWT, authorizeRoles("admin", "super_admin"), async (req, res) => {
+router.post("/:id/questions", authenticateJWT, authorizeRoles("admin", "super_admin", "reg_admin"), async (req, res) => {
   const exam = await AppDataSource.getRepository(Exam).findOneBy({ id: req.params.id as any });
   if (!exam) return res.status(404).json({ message: "Exam not found" });
 
+  const validationError = validateQuestionPayload(req.body);
+  if (validationError) return res.status(400).json({ message: validationError });
+
   const questionRepo = AppDataSource.getRepository(Question);
-  const question = questionRepo.create({ ...req.body, exam });
+  const question = questionRepo.create({
+    text: req.body.text.trim(),
+    options: req.body.options.map((option: string) => option.trim()),
+    correctOptionIndex: req.body.correctOptionIndex,
+    explanation: req.body.explanation,
+    imageUrl: req.body.imageUrl,
+    topic: req.body.topic?.trim() || "General",
+    exam,
+  });
   await questionRepo.save(question);
 
   const total = await questionRepo.count({ where: { exam: { id: exam.id } } });
@@ -89,14 +131,21 @@ router.post("/:id/questions", authenticateJWT, authorizeRoles("admin", "super_ad
   res.status(201).json(question);
 });
 
-router.put("/:examId/questions/:questionId", authenticateJWT, authorizeRoles("admin", "super_admin"), async (req, res) => {
+router.put("/:examId/questions/:questionId", authenticateJWT, authorizeRoles("admin", "super_admin", "reg_admin"), async (req, res) => {
   const questionRepo = AppDataSource.getRepository(Question);
   const question = await questionRepo.findOneBy({ id: req.params.questionId as any });
   if (!question) return res.status(404).json({ message: "Question not found" });
 
+  const validationError = validateQuestionPayload({
+    text: req.body.text ?? question.text,
+    options: req.body.options ?? question.options,
+    correctOptionIndex: req.body.correctOptionIndex ?? question.correctOptionIndex,
+  });
+  if (validationError) return res.status(400).json({ message: validationError });
+
   const { text, options, correctOptionIndex, explanation, imageUrl, topic } = req.body;
-  if (text !== undefined) question.text = text;
-  if (options !== undefined) question.options = options;
+  if (text !== undefined) question.text = text.trim();
+  if (options !== undefined) question.options = options.map((option: string) => option.trim());
   if (correctOptionIndex !== undefined) question.correctOptionIndex = correctOptionIndex;
   if (explanation !== undefined) question.explanation = explanation;
   if (imageUrl !== undefined) question.imageUrl = imageUrl;
@@ -106,7 +155,7 @@ router.put("/:examId/questions/:questionId", authenticateJWT, authorizeRoles("ad
   res.json(question);
 });
 
-router.delete("/:examId/questions/:questionId", authenticateJWT, authorizeRoles("admin", "super_admin"), async (req, res) => {
+router.delete("/:examId/questions/:questionId", authenticateJWT, authorizeRoles("admin", "super_admin", "reg_admin"), async (req, res) => {
   const questionRepo = AppDataSource.getRepository(Question);
   await questionRepo.delete(req.params.questionId);
   const total = await questionRepo.count({ where: { exam: { id: req.params.examId as any } } });
@@ -115,16 +164,32 @@ router.delete("/:examId/questions/:questionId", authenticateJWT, authorizeRoles(
 });
 
 // Bulk Question Upload
-router.post("/:id/questions/bulk", authenticateJWT, authorizeRoles("admin", "super_admin"), async (req, res) => {
+router.post("/:id/questions/bulk", authenticateJWT, authorizeRoles("admin", "super_admin", "reg_admin"), async (req, res) => {
   const exam = await AppDataSource.getRepository(Exam).findOneBy({ id: req.params.id as any });
   if (!exam) return res.status(404).json({ message: "Exam not found" });
 
   const questionRepo = AppDataSource.getRepository(Question);
   const questionsData: any[] = Array.isArray(req.body) ? req.body : [req.body];
 
-  // ✅ Create once with flat array
+  if (questionsData.length === 0) {
+    return res.status(400).json({ message: "At least one question is required" });
+  }
+
+  for (const question of questionsData) {
+    const validationError = validateQuestionPayload(question);
+    if (validationError) return res.status(400).json({ message: validationError });
+  }
+
   const entities = questionRepo.create(
-    questionsData.map((q: any) => ({ ...q, exam }))
+    questionsData.map((q: any) => ({
+      text: q.text.trim(),
+      options: q.options.map((option: string) => option.trim()),
+      correctOptionIndex: q.correctOptionIndex,
+      explanation: q.explanation,
+      imageUrl: q.imageUrl,
+      topic: q.topic?.trim() || "General",
+      exam,
+    }))
   );
   await questionRepo.save(entities);
 
@@ -132,38 +197,6 @@ router.post("/:id/questions/bulk", authenticateJWT, authorizeRoles("admin", "sup
   await AppDataSource.getRepository(Exam).update(exam.id, { totalQuestions: total });
 
   res.status(201).json({ message: `Successfully added ${entities.length} questions`, questions: entities });
-});
-
-// AI: Bulk Generate Questions (Corrected)
-router.post("/:id/ai-generate", authenticateJWT, authorizeRoles("admin", "super_admin"), async (req, res) => {
-  const { syllabus, count } = req.body;
-  const exam = await AppDataSource.getRepository(Exam).findOneBy({ id: req.params.id as any });
-  if (!exam) return res.status(404).json({ message: "Exam not found" });
-
-  try {
-    const aiQuestions = await generateBulkQuestionsFromSyllabus(syllabus, count || 10);
-
-    if (!aiQuestions || aiQuestions.length === 0) {
-      return res.status(400).json({ message: "No AI questions generated" });
-    }
-
-    const questionRepo = AppDataSource.getRepository(Question);
-
-    // ✅ Flatten AI output before creating
-    const flatQuestions = Array.isArray(aiQuestions[0]) ? aiQuestions.flat() : aiQuestions;
-
-    const entities = questionRepo.create(
-      flatQuestions.map((q: any) => ({ ...q, exam }))
-    );
-    await questionRepo.save(entities);
-
-    const total = await questionRepo.count({ where: { exam: { id: exam.id } } });
-    await AppDataSource.getRepository(Exam).update(exam.id, { totalQuestions: total });
-
-    res.status(201).json({ message: `Successfully generated ${entities.length} questions`, questions: entities });
-  } catch (error: any) {
-    res.status(500).json({ message: error.message || "AI Generation failed" });
-  }
 });
 
 import { sendSMS } from "../lib/sms";
@@ -467,10 +500,29 @@ router.post("/attempts/:id/reset", authenticateJWT, authorizeRoles("admin", "sup
 // Create/Start attempt
 router.post("/attempt", authenticateJWT, async (req: any, res) => {
   const userId = req.user.matricNumber || req.user.id;
+  const examId = req.body.examId || "unified";
+  const examRepo = AppDataSource.getRepository(Exam);
   const attemptRepo = AppDataSource.getRepository(Attempt);
+
+  const activeExams = await examRepo.find({
+    where: { isActive: true },
+    relations: { questions: true },
+  });
+
+  if (examId === "unified") {
+    if (!activeExams.some((exam) => exam.questions?.length > 0)) {
+      return res.status(409).json({ message: "No examination has been configured by the administrator yet." });
+    }
+  } else {
+    const exam = activeExams.find((item) => item.id === examId);
+    if (!exam || !exam.questions?.length) {
+      return res.status(409).json({ message: "This examination is not ready. The administrator must set its questions first." });
+    }
+  }
 
   const attempt = attemptRepo.create({
     ...req.body,
+    examId,
     userId,
     startedAt: new Date(),
     status: 'in-progress'
@@ -562,24 +614,11 @@ router.post("/attempt/:id/submit", authenticateJWT, async (req: any, res) => {
                 qb.orWhere("LOWER(exam.subject) LIKE LOWER(:s" + i + ")", { ["s" + i]: `%${s.trim()}%` });
               });
             })
-          );
+          )
+          .andWhere("exam.isActive = :active", { active: true });
         questions = await query.getMany();
       }
 
-      // Fallback: If no questions found by subject combination, load questions from all active exams
-      if (questions.length === 0) {
-        questions = await questionRepo.find({
-          where: { exam: { isActive: true } },
-          relations: { exam: true }
-        });
-      }
-
-      // Fallback: Load all questions from any exam
-      if (questions.length === 0) {
-        questions = await questionRepo.find({
-          relations: { exam: true }
-        });
-      }
     } else {
       // Specific exam marking
       questions = await questionRepo.find({
@@ -587,12 +626,6 @@ router.post("/attempt/:id/submit", authenticateJWT, async (req: any, res) => {
         relations: { exam: true }
       });
 
-      // Fallback if specific exam ID questions not found directly
-      if (questions.length === 0) {
-        questions = await questionRepo.find({
-          relations: { exam: true }
-        });
-      }
     }
 
     if (questions.length === 0) {

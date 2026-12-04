@@ -109,56 +109,6 @@ export async function generateQuestionExplanation(question: string, options: str
    }
 }
 
-export async function generateBulkQuestionsFromSyllabus(syllabus: string, count: number = 10) {
-  if (!GEMINI_API_KEY) {
-    console.error("GEMINI_API_KEY is missing");
-    return null;
-  }
-
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-  const prompt = `Generate exactly ${count} multiple choice questions based on this syllabus: "${syllabus}".
-  Provide the output strictly as a JSON array of objects.
-  Each object MUST have these exact keys: 'text' (the question), 'options' (array of 4 strings), 'correctOptionIndex' (integer 0-3), and 'topic' (a short category string).`;
-
-  const payload = {
-    contents: [{ parts: [{ text: prompt }] }],
-    generationConfig: {
-      response_mime_type: "application/json",
-      temperature: 0.7
-    }
-  };
-
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      const errorData = (await safeFetchJson(response)) as { error?: { message?: string } } | null;
-      console.error("Gemini API Error Detail:", JSON.stringify(errorData));
-      throw new Error(`AI Engine Error: ${errorData?.error?.message || response.statusText}. Please verify your GEMINI_API_KEY.`);
-    }
-
-    const data = await safeFetchJson<{ candidates?: any[] }>(response);
-    let resultText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (!resultText) {
-      throw new Error(`Gemini Error: No text in response. This often happens if the syllabus is too short or violates safety filters.`);
-    }
-
-    const parsed = safeParseTextJson(resultText);
-    if (parsed) {
-      return Array.isArray(parsed) ? parsed : [parsed];
-    }
-    throw new Error("AI returned data in an invalid format. Please try a clearer syllabus.");
-  } catch (error: any) {
-    console.error("Bulk AI Generation Critical Failure:", error.message);
-    throw error;
-  }
-}
-
 export async function verifyCandidateIdentity(liveSnapshot: string, registrationPhotoUrl: string) {
   if (!GEMINI_API_KEY) return null;
 

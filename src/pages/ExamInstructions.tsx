@@ -53,54 +53,13 @@ export default function ExamInstructions() {
           }
         }
 
-        // If still empty (admin preview or default), fetch active offered subjects
-        if (subjectNames.length === 0) {
-          try {
-            const subRes = await apiFetch(getApiUrl('/subjects'), { headers });
-            if (subRes.ok) {
-              const subData = await safeJsonResponse(subRes);
-              if (Array.isArray(subData) && subData.length > 0) {
-                subjectNames = subData.filter((s: any) => s.isActive !== false).map((s: any) => s.name);
-              }
-            }
-          } catch (e) {
-            // Ignore subjects fetch error
-          }
-        }
-
         let filtered: Exam[] = [];
 
-        if (subjectNames.length > 0) {
-          const matchedExams: Exam[] = [];
-          for (const s of subjectNames) {
-            const matched = examsList.find(e => isSubjectMatch(s, e.subject));
-            if (matched) {
-              if (!matchedExams.some(e => e.id === matched.id)) {
-                matchedExams.push(matched);
-              }
-            } else {
-              matchedExams.push({
-                id: `virtual-${encodeURIComponent(s)}`,
-                title: `${s} Module`,
-                description: `${s} Examination Module`,
-                subject: s,
-                durationMinutes: 30,
-                totalQuestions: 0,
-                isActive: true,
-                createdBy: 'system',
-                createdAt: new Date().toISOString()
-              });
-            }
-          }
-          filtered = matchedExams;
-        }
-
-        if (filtered.length === 0) {
-          filtered = examsList.filter(e => e.isActive !== false);
-        }
-
-        if (filtered.length === 0) {
-          filtered = examsList;
+        const officialExams = examsList.filter(e => e.isActive !== false && Number(e.totalQuestions) > 0);
+        if (examId && examId !== 'unified') {
+          filtered = officialExams.filter(e => e.id === examId);
+        } else if (subjectNames.length > 0) {
+          filtered = officialExams.filter(e => subjectNames.some(subject => isSubjectMatch(subject, e.subject)));
         }
 
         setExams(filtered);
