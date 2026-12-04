@@ -7,16 +7,16 @@ import { getApiUrl, safeJsonResponse, apiFetch } from '@/src/lib/api-config';
 import { QRCodeSVG } from '@/src/components/QRCodeSVG';
 
 export default function ExamSlip() {
-  const { examNumber } = useParams<{ examNumber: string }>();
+  const { matricNumber } = useParams<{ matricNumber: string }>();
   const [candidate, setCandidate] = useState<Candidate | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchCandidate() {
-      if (!examNumber) return;
+      if (!matricNumber) return;
       try {
-        const res = await apiFetch(getApiUrl(`/candidates/${examNumber}`), {
+        const res = await apiFetch(getApiUrl(`/candidates/${matricNumber}`), {
           headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
         });
         if (res.ok) setCandidate(await safeJsonResponse(res));
@@ -27,7 +27,7 @@ export default function ExamSlip() {
       }
     }
     fetchCandidate();
-  }, [examNumber]);
+  }, [matricNumber]);
 
   if (loading) return <div className="h-screen flex items-center justify-center font-black animate-pulse">Retrieving Registration Data...</div>;
 
@@ -40,7 +40,7 @@ export default function ExamSlip() {
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => navigate('/')}>
             <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-primary/20">V</div>
-            <span className="font-black text-xl tracking-tighter text-primary">VIVI CBT</span>
+            <span className="font-black text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
           </div>
           <div className="h-8 w-[1px] bg-primary/10 hidden md:block" />
           <div className="hidden md:flex items-center gap-2 text-primary/40">
@@ -48,7 +48,7 @@ export default function ExamSlip() {
               <Monitor className="w-6 h-6" />
               <User className="w-3 h-3 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             </div>
-            <span className="text-[8px] font-black tracking-[0.2em] leading-none text-left">VIVI Standard<br/>Examination Portal</span>
+            <span className="text-[8px] font-black tracking-[0.2em] leading-none text-left">Kesia Nursing<br/>Examination Portal</span>
           </div>
         </div>
         <button onClick={() => navigate('/')} className="text-[12px] font-black tracking-widest text-primary/40 hover:text-primary transition-colors">Portal Home</button>
@@ -98,10 +98,10 @@ export default function ExamSlip() {
               </tr>
               <tr>
                 <td className="p-3 sm:p-4 bg-slate-50 font-black text-primary/70 border-r border-primary/10">
-                  Exam Number
+                  Matriculation Number
                 </td>
                 <td className="p-3 sm:p-4 font-bold text-primary text-sm sm:text-base">
-                  {candidate.examNumber}
+                  {candidate.matricNumber}
                 </td>
               </tr>
               <tr>
@@ -174,7 +174,7 @@ export default function ExamSlip() {
             DIGITAL VERIFICATION AT {candidate.createdAt ? new Date(candidate.createdAt).toLocaleDateString() : new Date().toLocaleDateString()}
           </div>
           <QRCodeSVG
-            value={`${window.location.origin}/exam-slip/${candidate.examNumber}`}
+            value={`${window.location.origin}/exam-slip/${candidate.matricNumber}`}
             size={70}
             className="w-14 h-14"
           />

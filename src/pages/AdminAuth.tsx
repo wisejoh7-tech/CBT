@@ -51,7 +51,7 @@ export default function AdminAuth() {
       <nav className="sticky top-0 w-full bg-slate-900/80 backdrop-blur-md border-b border-white/5 px-6 py-3 flex justify-between items-center z-[100] shadow-sm">
         <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => navigate('/')}>
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-black text-base shadow-lg shadow-primary/20">V</div>
-          <span className="font-black text-lg tracking-tighter text-white uppercase">VIVI Admin</span>
+          <span className="font-black text-lg tracking-tighter text-white uppercase">Kesia Admin</span>
         </div>
 
         <div className="hidden md:flex items-center gap-6">
@@ -83,7 +83,7 @@ export default function AdminAuth() {
               <div className="mb-4 p-2.5 rounded-xl bg-primary/10 border border-primary/20 text-center">
                 <p className="text-[8px] font-black text-primary uppercase tracking-widest">Admin Login Credentials</p>
                 <p className="text-[10px] font-mono text-slate-300 mt-0.5">Configured via Render Environment Variables</p>
-                <p className="text-[9px] font-mono text-slate-400 mt-0.5">(Default: admin@vivicbt.com / admin123)</p>
+                <p className="text-[9px] font-mono text-slate-400 mt-0.5">(Default: admin@kesianursingcbt.com / admin123)</p>
               </div>
               <form onSubmit={handleSubmit} className="space-y-3.5">
                 <div className="space-y-1">
@@ -93,7 +93,7 @@ export default function AdminAuth() {
                     <Input
                       name="email"
                       type="text"
-                      placeholder="admin@vivicbt.com or admin"
+                      placeholder="admin@kesianursingcbt.com or admin"
                       value={email}
                       onChange={e => setEmail(e.target.value)}
                       className="h-10 pl-10 rounded-xl bg-slate-900 border-white/5 focus:border-primary font-bold text-white text-[10px]"
@@ -168,7 +168,7 @@ export default function AdminAuth() {
       </div>
 
       <footer className="py-5 z-10 w-full text-center border-t border-white/5 bg-slate-900/50">
-        <p className="text-[9px] font-bold text-slate-600 tracking-widest uppercase">&copy; {new Date().getFullYear()} VIVI CBT • SYSTEM ADMINISTRATION</p>
+        <p className="text-[9px] font-bold text-slate-600 tracking-widest uppercase">&copy; {new Date().getFullYear()} Kesia Nursing CBT • SYSTEM ADMINISTRATION</p>
       </footer>
     </div>
   );

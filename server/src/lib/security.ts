@@ -1,5 +1,5 @@
 /**
- * Core security definitions and threat patterns for the VIVI SOC Gateway.
+ * Core security definitions and threat patterns for the Kesia SOC Gateway.
  */
 
 export enum ThreatType {

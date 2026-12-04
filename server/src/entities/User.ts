@@ -22,7 +22,7 @@ export class User {
   role!: "student" | "super_admin" | "reg_admin" | "admin";
 
   @Column({ type: "varchar", length: 100, nullable: true })
-  examNumber?: string;
+  matricNumber?: string;
 
   @CreateDateColumn({ type: "timestamp with time zone" })
   createdAt!: Date;

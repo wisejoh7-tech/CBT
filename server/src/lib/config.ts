@@ -30,7 +30,7 @@ if (process.env.NODE_ENV === 'production') {
   }
 }
 
-const JWT_SECRET = process.env.JWT_SECRET || "vivi_cbt_default_jwt_secret_key_2026_production_fallback";
+const JWT_SECRET = process.env.JWT_SECRET || "kesia_nursing_cbt_default_jwt_secret_key_2026_production_fallback";
 
 export const config = {
   apiUrl: process.env.VITE_API_URL,

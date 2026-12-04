@@ -153,7 +153,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
               <div className="space-y-4 px-2">
                 <h4 className="text-[9px] font-black tracking-widest text-primary/30 border-b border-primary/5 pb-2 uppercase">Documentation</h4>
                 <div className="space-y-1.5">
-                  <Label className="text-[9px] font-black text-primary/40 tracking-widest uppercase">SSCE Result Document</Label>
+                  <Label className="text-[9px] font-black text-primary/40 tracking-widest uppercase">Supporting Document</Label>
                   <div className="relative h-12 flex items-center bg-slate-50 border border-primary/5 rounded-xl px-5 group focus-within:border-primary transition-all cursor-pointer shadow-sm">
                      <Input
                        type="file"
@@ -163,7 +163,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                          if (file) {
                            try {
                              const dataUrl = await fileToCompressedDataUrl(file, 1200, 1200, 0.85);
-                             setNewCandidate({ ...newCandidate, waecResultUrl: dataUrl });
+                             setNewCandidate({ ...newCandidate, admissionDocumentUrl: dataUrl });
                              toast.success("Result document attached successfully");
                            } catch (err) {
                              toast.error("Failed to read result document");
@@ -174,7 +174,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                      />
                      <div className="flex items-center gap-3 text-primary/30 font-black text-[10px] uppercase">
                         <FileCheck className="w-4 h-4" />
-                        {newCandidate.waecResultUrl ? "DOCUMENT LOADED ✓" : "UPLOAD RESULT"}
+                        {newCandidate.admissionDocumentUrl ? "DOCUMENT LOADED ✓" : "UPLOAD DOCUMENT"}
                      </div>
                   </div>
                 </div>

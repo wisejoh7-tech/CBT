@@ -12,7 +12,7 @@ import 'jspdf-autotable';
 import { QRCodeSVG } from '@/src/components/QRCodeSVG';
 
 export default function ResultSlip({ isVerification = false }: { isVerification?: boolean }) {
-  const { examNumber } = useParams<{ examNumber: string }>();
+  const { matricNumber } = useParams<{ matricNumber: string }>();
   const [searchParams] = useSearchParams();
   const attemptId = searchParams.get('attemptId');
   const [candidate, setCandidate] = useState<Candidate | null>(null);
@@ -40,7 +40,7 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
 
   useEffect(() => {
     async function fetchResultData() {
-      if (!examNumber) return;
+      if (!matricNumber) return;
       try {
         setLoading(true);
         const pinFromQuery = searchParams.get('pin') || undefined;
@@ -54,7 +54,7 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
           method: 'POST',
           headers,
           body: JSON.stringify({
-            examNumber: examNumber,
+            matricNumber: matricNumber,
             attemptId: attemptId || undefined,
             pin: pinFromQuery
           })
@@ -73,7 +73,7 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
       }
     }
     fetchResultData();
-  }, [examNumber, attemptId, searchParams]);
+  }, [matricNumber, attemptId, searchParams]);
 
   if (loading) return <div className="h-screen flex items-center justify-center font-black text-primary animate-pulse tracking-widest text-sm sm:text-base">Generating Official Transcript...</div>;
 
@@ -100,7 +100,7 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(20);
     doc.setFont('helvetica', 'bold');
-    doc.text('VIVI CBT OFFICIAL RESULT', 105, 20, { align: 'center' });
+    doc.text('Kesia Nursing CBT OFFICIAL RESULT', 105, 20, { align: 'center' });
     doc.setFontSize(10);
     doc.text('UNIFIED EXAMINATION STANDARDS', 105, 28, { align: 'center' });
 
@@ -113,7 +113,7 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
     doc.text(`Full Name: ${candidate.fullName || 'N/A'}`, 14, 56);
-    doc.text(`Exam Number: ${candidate.examNumber || 'N/A'}`, 14, 63);
+    doc.text(`Matriculation Number: ${candidate.matricNumber || 'N/A'}`, 14, 63);
 
     // Results Table
     doc.setFont('helvetica', 'bold');
@@ -148,10 +148,10 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
     doc.setFontSize(9);
     doc.setFont('helvetica', 'italic');
     doc.setTextColor(100, 116, 139);
-    doc.text('This is an official computer-generated result transcript issued by VIVI CBT Systems.', 14, finalY + 15);
+    doc.text('This is an official computer-generated result transcript issued by Kesia College of Nursing Sciences.', 14, finalY + 15);
     doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, finalY + 22);
 
-    doc.save(`Result_${candidate.examNumber}.pdf`);
+    doc.save(`Result_${candidate.matricNumber}.pdf`);
   };
 
   return (
@@ -163,7 +163,7 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none" onClick={() => navigate('/')}>
             <div className="w-9 h-9 sm:w-10 sm:h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-lg sm:text-xl shadow-lg shadow-primary/20">V</div>
-            <span className="font-black text-lg sm:text-xl tracking-tighter text-primary">VIVI CBT</span>
+            <span className="font-black text-lg sm:text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
           </div>
           <div className="h-8 w-[1px] bg-primary/10 hidden md:block" />
           <div className="hidden md:flex items-center gap-2 text-primary/40">
@@ -171,7 +171,7 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
               <Monitor className="w-6 h-6" />
               <User className="w-3 h-3 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             </div>
-            <span className="text-[8px] font-black tracking-[0.2em] leading-none text-left">VIVI Standard<br/>Examination Portal</span>
+            <span className="text-[8px] font-black tracking-[0.2em] leading-none text-left">Kesia Nursing<br/>Examination Portal</span>
           </div>
         </div>
         <div className="flex items-center gap-3 sm:gap-6">
@@ -209,7 +209,7 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
                 </div>
              </div>
           )}
-          <h1 className="text-xl sm:text-2xl font-black text-primary tracking-tighter">VIVI CBT OFFICIAL RESULT</h1>
+          <h1 className="text-xl sm:text-2xl font-black text-primary tracking-tighter">Kesia Nursing CBT OFFICIAL RESULT</h1>
           <p className="text-[9px] sm:text-[10px] font-black text-primary/40 tracking-[0.2em] sm:tracking-[0.5em] mt-2 uppercase">Unified Examination Standards</p>
         </div>
 
@@ -224,8 +224,8 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
                 <p className="font-black text-base sm:text-lg text-slate-900 break-words">{candidate.fullName}</p>
               </div>
               <div>
-                <p className="text-[10px] font-black opacity-30 uppercase tracking-widest">Exam Number</p>
-                <p className="font-black text-base sm:text-lg text-slate-900 font-mono break-all">{candidate.examNumber}</p>
+                <p className="text-[10px] font-black opacity-30 uppercase tracking-widest">Matriculation Number</p>
+                <p className="font-black text-base sm:text-lg text-slate-900 font-mono break-all">{candidate.matricNumber}</p>
               </div>
            </div>
         </div>
@@ -238,7 +238,7 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
           </div>
           <Button
             type="button"
-            onClick={() => toast.success(`Official Transcript dispatched for Exam #${candidate.examNumber}`)}
+            onClick={() => toast.success(`Official Transcript dispatched for Exam #${candidate.matricNumber}`)}
             className="h-9 px-4 bg-primary/10 hover:bg-primary hover:text-white text-primary text-xs font-black rounded-xl transition-all shrink-0 w-full sm:w-auto"
           >
             Dispatch Transcript
@@ -343,7 +343,7 @@ export default function ResultSlip({ isVerification = false }: { isVerification?
            </div>
            <div className="flex flex-col items-center sm:items-end shrink-0">
               <QRCodeSVG
-                 value={`${window.location.origin}/verify/${candidate.examNumber}?attemptId=${unifiedAttempt.id}`}
+                 value={`${window.location.origin}/verify/${candidate.matricNumber}?attemptId=${unifiedAttempt.id}`}
                  size={80}
                  className="w-16 h-16 mb-1"
               />

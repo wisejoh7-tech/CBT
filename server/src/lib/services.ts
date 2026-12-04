@@ -128,14 +128,14 @@ export const sendEmailSafely = async (options: SendMailOptions): Promise<boolean
       const fromAddress =
         (options.from as string) ||
         config.resendFromEmail ||
-        "VIVI CBT Support <onboarding@resend.dev>";
+        "Kesia Nursing CBT Support <onboarding@resend.dev>";
 
       const recipients = recipient ? recipient.split(",").map((s: string) => s.trim()) : [];
 
       const { data, error } = await resend.emails.send({
         from: fromAddress,
         to: recipients,
-        subject: options.subject || "VIVI CBT Notification",
+        subject: options.subject || "Kesia Nursing CBT Notification",
         html: (options.html as string) || (options.text as string) || "",
         text: (options.text as string) || undefined,
       });
@@ -165,7 +165,7 @@ export const sendEmailSafely = async (options: SendMailOptions): Promise<boolean
       (options.from as string) ||
       config.resendFromEmail ||
       config.mail?.user ||
-      "VIVI CBT Support <onboarding@resend.dev>";
+      "Kesia Nursing CBT Support <onboarding@resend.dev>";
 
     await transporter.sendMail({
       from: fromAddress,
@@ -184,9 +184,9 @@ export const sendVerificationEmail = async (
   verificationLink: string,
   customFrom?: string
 ): Promise<boolean> => {
-  const fromAddress = customFrom || config.resendFromEmail || "VIVI CBT onboarding@yourdomain.com";
-  const subject = "Verify your VIVI CBT account";
-  const html = `<h2>Welcome to VIVI CBT</h2> <p>Please verify your account by clicking the link below.</p> <a href="${verificationLink}">Verify Account</a>`;
+  const fromAddress = customFrom || config.resendFromEmail || "Kesia Nursing CBT onboarding@yourdomain.com";
+  const subject = "Verify your Kesia Nursing CBT account";
+  const html = `<h2>Welcome to Kesia Nursing CBT</h2> <p>Please verify your account by clicking the link below.</p> <a href="${verificationLink}">Verify Account</a>`;
 
   if (resend && config.resendApiKey) {
     try {

@@ -51,7 +51,7 @@ router.get("/export-results", authenticateJWT, authorizeRoles("admin", "super_ad
     const exams = await AppDataSource.getRepository(Exam).find();
 
     const headers = [
-      "Exam Number",
+      "Matriculation Number",
       "Full Name",
       "Email",
       "Phone Number",
@@ -70,14 +70,14 @@ router.get("/export-results", authenticateJWT, authorizeRoles("admin", "super_ad
     let csv = "\uFEFF" + headers.map(escapeCsv).join(",") + "\n";
 
     attempts.forEach((a: any) => {
-      const candidate = candidates.find(c => c.examNumber === a.userId || c.id === a.userId);
+      const candidate = candidates.find(c => c.matricNumber === a.userId || c.id === a.userId);
       const exam = exams.find(e => e.id === a.examId);
       const examTitle = exam ? `${exam.title} (${exam.subject})` : (a.examId === 'unified' ? 'Unified Standard Exam' : a.examId || 'General Assessment');
       const isReleased = Boolean(a.isReleased || a.released);
       const percentage = a.totalPossible > 0 ? `${((a.score / a.totalPossible) * 100).toFixed(2)}%` : '0%';
 
       const row = [
-        candidate?.examNumber || a.userId,
+        candidate?.matricNumber || a.userId,
         candidate?.fullName || "N/A",
         candidate?.email || "N/A",
         candidate?.phoneNumber || "N/A",
@@ -179,9 +179,9 @@ router.get("/detailed-performance", authenticateJWT, authorizeRoles("admin", "su
 
     // Performance by Candidate
     const candidatePerformance = attempts.map(a => {
-      const candidate = candidates.find(c => c.examNumber === a.userId);
+      const candidate = candidates.find(c => c.matricNumber === a.userId);
       return {
-        examNumber: a.userId,
+        matricNumber: a.userId,
         fullName: candidate?.fullName || "Unknown",
         score: a.score,
         totalPossible: a.totalPossible,

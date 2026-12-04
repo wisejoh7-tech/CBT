@@ -1,14 +1,14 @@
 <div align="center">
-<img width="1200" height="475" alt="VIVI Banner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+<img width="1200" height="475" alt="Kesia Banner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 </div>
 
-# VIVI CBT Simulator & Center Management System
+# Kesia Nursing CBT Simulator & Center Management System
 
-A production-ready Computer Based Testing (CBT) environment designed for VIVI UTME standards, featuring role-based administration, biometric verification, and robust session management.
+A production-ready Computer Based Testing (CBT) environment designed for Kesia Nursing Council standards, featuring role-based administration, biometric verification, and robust session management.
 
 ## 🚀 Key Features
 
-- **VIVI Interface**: High-fidelity simulation of the official VIVI UTME exam player.
+- **Kesia Interface**: High-fidelity simulation of the official Kesia Nursing Council exam player.
 - **Multi-Role Administration**: 
   - `super_admin`: Full curriculum and exam item management.
   - `reg_admin`: Candidate onboarding, biometrics, and slip printing.
@@ -16,7 +16,7 @@ A production-ready Computer Based Testing (CBT) environment designed for VIVI UT
 - **Database & State Persistence**: Exam progress and candidate records are stored securely in PostgreSQL via TypeORM, allowing candidates to resume sessions across devices.
 - **Biometric Simulation**: Integrated fingerprint verification flow for center readiness.
 - **Bulk Operations**: Support for CSV bulk upload of thousands of candidates.
-- **Result Management**: Instant generation of official-styled UTME performance reports.
+- **Result Management**: Instant generation of official-styled Nursing Council performance reports.
 
 ## 🛠️ Tech Stack
 
@@ -70,4 +70,4 @@ To bulk upload candidates, use a CSV with the following columns:
 `Full Name, Registration Number, Subject 1, Subject 2, Subject 3, Subject 4`
 
 ---
-*Disclaimer: This is a simulation tool and is not officially affiliated with VIVI.*
+*Disclaimer: This is a simulation tool and is not officially affiliated with Kesia.*

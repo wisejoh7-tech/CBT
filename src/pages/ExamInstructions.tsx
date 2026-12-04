@@ -152,11 +152,11 @@ export default function ExamInstructions() {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 cursor-pointer select-none" onClick={() => navigate('/')}>
             <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white font-bold text-base shadow-md shadow-black/10">V</div>
-            <span className="font-black text-base tracking-tight text-black">VIVI CBT</span>
+            <span className="font-black text-base tracking-tight text-black">Kesia Nursing CBT</span>
           </div>
           <div className="h-6 w-[1px] bg-slate-100 hidden md:block" />
           <div className="hidden md:flex items-center gap-2 text-slate-400">
-            <span className="text-[8px] font-black tracking-[0.15em] leading-none text-left">VIVI Standard<br/>Examination Portal</span>
+            <span className="text-[8px] font-black tracking-[0.15em] leading-none text-left">Kesia Nursing<br/>Examination Portal</span>
           </div>
         </div>
         <div className="flex items-center gap-6">
@@ -237,7 +237,7 @@ export default function ExamInstructions() {
                 </Button>
                 <Button
                   onClick={() => {
-                    if (profile?.loginMethod === 'examNumber') {
+                    if (profile?.loginMethod === 'matricNumber') {
                       logOut?.();
                       navigate('/candidate-login');
                     } else {
@@ -254,7 +254,7 @@ export default function ExamInstructions() {
         </Card>
 
         <p className="text-center text-[9px] font-bold text-slate-300 tracking-[0.2em]">
-          &copy; {new Date().getFullYear()} VIVI CBT SYSTEMS &bull; ACADEMIC INTEGRITY ENFORCED
+          &copy; {new Date().getFullYear()} KESIA COLLEGE OF NURSING SCIENCES &bull; ACADEMIC INTEGRITY ENFORCED
         </p>
       </div>
     </div>

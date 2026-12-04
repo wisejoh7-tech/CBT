@@ -12,7 +12,7 @@ import { AnimatePresence } from 'framer-motion';
 
 export default function ResultChecker() {
   const { user, profile } = useAuth();
-  const [targetExamNumber, setTargetExamNumber] = useState('');
+  const [targetMatricNumber, setTargetMatricNumber] = useState('');
   const [pin, setPin] = useState('');
   const [checkingResult, setCheckingResult] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -22,10 +22,10 @@ export default function ResultChecker() {
 
   const handleCheckResult = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanId = targetExamNumber.trim();
+    const cleanId = targetMatricNumber.trim();
 
     if (!cleanId) {
-      toast.error("Please enter your Examination Number.");
+      toast.error("Please enter your Matriculation Number.");
       return;
     }
 
@@ -36,7 +36,7 @@ export default function ResultChecker() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          examNumber: cleanId,
+          matricNumber: cleanId,
           pin: pin.trim() || undefined
         })
       });
@@ -61,7 +61,7 @@ export default function ResultChecker() {
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => navigate('/')}>
             <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-primary/20">V</div>
-            <span className="font-black text-xl tracking-tighter text-primary">VIVI CBT</span>
+            <span className="font-black text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
           </div>
           <div className="h-8 w-[1px] bg-primary/10 hidden md:block" />
           <div className="hidden md:flex items-center gap-2 text-primary/40">
@@ -69,7 +69,7 @@ export default function ResultChecker() {
               <Monitor className="w-6 h-6" />
               <User className="w-3 h-3 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             </div>
-            <span className="text-[10px] font-black tracking-[0.2em] leading-none text-left">VIVI RESULT<br/> CHECKER PORTAL</span>
+            <span className="text-[10px] font-black tracking-[0.2em] leading-none text-left">Kesia RESULT<br/> CHECKER PORTAL</span>
           </div>
         </div>
 
@@ -131,13 +131,13 @@ export default function ResultChecker() {
               <div className="text-center space-y-2">
                 <h4 className="text-xl font-black tracking-tighter text-primary">CHECK RESULT</h4>
                 <p className="text-[11px] font-bold text-slate-500 leading-snug">
-                  Enter your Registration Number (and PIN if assigned) to access your official examination result slip once released by the administration.
+                  Enter your Matriculation Number (and PIN if assigned) to access your official examination result slip once released by the administration.
                 </p>
               </div>
 
               <form onSubmit={handleCheckResult} className="space-y-4">
                 <div className="relative">
-                  <Input value={targetExamNumber} onChange={e => setTargetExamNumber(e.target.value)} placeholder="Registration Number" className="h-12 rounded-xl bg-slate-50 border-2 border-primary/20 focus:border-primary text-center font-black shadow-sm" />
+                  <Input value={targetMatricNumber} onChange={e => setTargetMatricNumber(e.target.value)} placeholder="Matriculation Number" className="h-12 rounded-xl bg-slate-50 border-2 border-primary/20 focus:border-primary text-center font-black shadow-sm" />
                   <Search className="absolute right-5 top-1/2 -translate-y-1/2 w-4 h-4 opacity-10" />
                 </div>
                 <div className="relative">
@@ -171,7 +171,7 @@ export default function ResultChecker() {
             </button>
           ))}
         </div>
-        <p className="text-[10px] font-bold text-primary/20 tracking-widest">&copy; {new Date().getFullYear()} VIVI CBT Systems. All Rights Reserved.</p>
+        <p className="text-[10px] font-bold text-primary/20 tracking-widest">&copy; {new Date().getFullYear()} Kesia College of Nursing Sciences. All Rights Reserved.</p>
       </footer>
     </div>
   );

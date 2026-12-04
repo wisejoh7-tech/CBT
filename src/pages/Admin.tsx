@@ -180,7 +180,7 @@ export default function Admin() {
     lga: '',
     address: '',
     schoolAttended: '',
-    waecResultUrl: '',
+    admissionDocumentUrl: '',
     subjectCombination: [] as string[],
     faceUrl: '',
     examDate: '',
@@ -483,7 +483,7 @@ export default function Admin() {
     e.preventDefault();
     if (!editingCandidate) return;
     try {
-      const res = await apiFetch(getApiUrl(`/candidates/${editingCandidate.examNumber}`), {
+      const res = await apiFetch(getApiUrl(`/candidates/${editingCandidate.matricNumber}`), {
         method: 'PUT',
         headers: { ...getHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify(editingCandidate)
@@ -497,10 +497,10 @@ export default function Admin() {
     }
   };
 
-  const handleDeleteCandidate = async (examNumber: string) => {
-    if (!confirm(`Permanently delete student ${examNumber}?`)) return;
+  const handleDeleteCandidate = async (matricNumber: string) => {
+    if (!confirm(`Permanently delete student ${matricNumber}?`)) return;
     try {
-      const res = await apiFetch(getApiUrl(`/candidates/${examNumber}`), {
+      const res = await apiFetch(getApiUrl(`/candidates/${matricNumber}`), {
         method: 'DELETE',
         headers: getHeaders()
       });
@@ -612,7 +612,7 @@ export default function Admin() {
         )}
       >
         <div className="p-6 flex items-center gap-3">
-          {(isSidebarOpen) && <span className="font-black text-xl tracking-tighter text-primary whitespace-nowrap overflow-hidden">VIVI ADMIN</span>}
+          {(isSidebarOpen) && <span className="font-black text-xl tracking-tighter text-primary whitespace-nowrap overflow-hidden">Kesia ADMIN</span>}
         </div>
         <ScrollArea className="flex-1 px-3">
           <div className="space-y-1 py-4">

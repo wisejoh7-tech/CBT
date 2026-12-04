@@ -21,19 +21,19 @@ router.get("/", authenticateJWT, authorizeRoles("admin", "super_admin", "reg_adm
   }
 });
 
-// Get single candidate by exam number
-router.get("/:examNumber", authenticateJWT, async (req: any, res) => {
+// Get single candidate by matriculation number
+router.get("/:matricNumber", authenticateJWT, async (req: any, res) => {
   try {
-    const examNumber = req.params.examNumber as string;
+    const matricNumber = req.params.matricNumber as string;
     const candidateRepo = AppDataSource.getRepository(Candidate);
     const candidate = await candidateRepo.createQueryBuilder("c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber })
       .getOne();
 
     if (!candidate) return res.status(404).json({ message: "Candidate not found" });
 
     // Students can only view their own candidate slip unless admin/staff
-    if (req.user?.role === "student" && req.user?.examNumber?.toLowerCase() !== examNumber.toLowerCase()) {
+    if (req.user?.role === "student" && req.user?.matricNumber?.toLowerCase() !== matricNumber.toLowerCase()) {
       return res.status(403).json({ message: "Access denied" });
     }
 
@@ -44,12 +44,12 @@ router.get("/:examNumber", authenticateJWT, async (req: any, res) => {
 });
 
 // Update candidate (Admin only)
-router.put("/:examNumber", authenticateJWT, authorizeRoles("admin", "super_admin", "reg_admin"), async (req, res) => {
+router.put("/:matricNumber", authenticateJWT, authorizeRoles("admin", "super_admin", "reg_admin"), async (req, res) => {
   try {
-    const examNumber = req.params.examNumber as string;
+    const matricNumber = req.params.matricNumber as string;
     const candidateRepo = AppDataSource.getRepository(Candidate);
     const candidate = await candidateRepo.createQueryBuilder("c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber })
       .getOne();
 
     if (!candidate) return res.status(404).json({ message: "Candidate not found" });
@@ -80,12 +80,12 @@ router.put("/:examNumber", authenticateJWT, authorizeRoles("admin", "super_admin
 });
 
 // Delete candidate (Admin only)
-router.delete("/:examNumber", authenticateJWT, authorizeRoles("admin", "super_admin", "reg_admin"), async (req, res) => {
+router.delete("/:matricNumber", authenticateJWT, authorizeRoles("admin", "super_admin", "reg_admin"), async (req, res) => {
   try {
-    const examNumber = req.params.examNumber as string;
+    const matricNumber = req.params.matricNumber as string;
     const candidateRepo = AppDataSource.getRepository(Candidate);
     const candidate = await candidateRepo.createQueryBuilder("c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber })
       .getOne();
     if (!candidate) {
       return res.status(404).json({ message: "Candidate not found" });
@@ -97,7 +97,7 @@ router.delete("/:examNumber", authenticateJWT, authorizeRoles("admin", "super_ad
 
     // Remove any attempts for this candidate
     const attemptRepo = AppDataSource.getRepository(Attempt);
-    await attemptRepo.delete({ userId: candidate.examNumber });
+    await attemptRepo.delete({ userId: candidate.matricNumber });
 
     await candidateRepo.remove(candidate);
     res.status(204).send();
@@ -119,7 +119,7 @@ router.post("/bulk-assign", authenticateJWT, authorizeRoles("admin", "super_admi
       for (const entry of assignments) {
         const c = await candidateRepo.findOneBy({ id: entry.id });
         if (c) {
-          if (entry.examNumber) c.examNumber = entry.examNumber;
+          if (entry.matricNumber) c.matricNumber = entry.matricNumber;
           if (entry.examVenue) c.examVenue = entry.examVenue;
           if (entry.examDate) c.examDate = entry.examDate;
           if (entry.examTime) c.examTime = entry.examTime;
@@ -169,23 +169,23 @@ router.post("/push-exam", authenticateJWT, authorizeRoles("admin", "super_admin"
 
 // --- CANDIDATE ROUTES ---
 router.get("/dashboard", authenticateJWT, async (req: any, res) => {
-  const examNumber = req.user.examNumber;
-  if (!examNumber) return res.status(403).json({ message: "Only candidates can access this" });
+  const matricNumber = req.user.matricNumber;
+  if (!matricNumber) return res.status(403).json({ message: "Only candidates can access this" });
 
   try {
     const candidate = await AppDataSource.getRepository(Candidate).createQueryBuilder("c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber })
       .getOne();
     if (!candidate) {
       return res.status(404).json({ message: "Candidate record not found" });
     }
 
     const identifiers = Array.from(new Set([
-      candidate.examNumber?.trim().toLowerCase(),
+      candidate.matricNumber?.trim().toLowerCase(),
       candidate.id?.trim().toLowerCase(),
       candidate.email?.trim().toLowerCase(),
       req.user.id?.trim().toLowerCase(),
-      req.user.examNumber?.trim().toLowerCase()
+      req.user.matricNumber?.trim().toLowerCase()
     ].filter(Boolean)));
 
     const attempts = await AppDataSource.getRepository(Attempt).createQueryBuilder("a")
@@ -211,7 +211,7 @@ router.get("/dashboard", authenticateJWT, async (req: any, res) => {
 
     res.json({
       candidate: {
-        examNumber: candidate?.examNumber,
+        matricNumber: candidate?.matricNumber,
         fullName: candidate?.fullName,
         email: candidate?.email,
         phoneNumber: candidate?.phoneNumber,
@@ -235,15 +235,15 @@ router.get("/dashboard", authenticateJWT, async (req: any, res) => {
 
 // Update Profile
 router.put("/profile", authenticateJWT, async (req: any, res) => {
-  const examNumber = req.user.examNumber;
-  if (!examNumber) return res.status(403).json({ message: "Unauthorized" });
+  const matricNumber = req.user.matricNumber;
+  if (!matricNumber) return res.status(403).json({ message: "Unauthorized" });
 
   const { fullName, phoneNumber, stateOfOrigin, lga, country, city, schoolAttended, address, dateOfBirth } = req.body;
 
   try {
     const candidateRepo = AppDataSource.getRepository(Candidate);
     const candidate = await candidateRepo.createQueryBuilder("c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber })
       .getOne();
     if (!candidate) return res.status(404).json({ message: "Candidate not found" });
 
@@ -269,12 +269,12 @@ router.put("/profile", authenticateJWT, async (req: any, res) => {
 // Endpoint for printable slips (JSON data that frontend can format)
 router.get("/print/:type", authenticateJWT, async (req: any, res) => {
   const { type } = req.params; // 'schedule' or 'result'
-  const examNumber = req.user.examNumber;
-  if (!examNumber) return res.status(403).json({ message: "Unauthorized" });
+  const matricNumber = req.user.matricNumber;
+  if (!matricNumber) return res.status(403).json({ message: "Unauthorized" });
 
   try {
     const candidate = await AppDataSource.getRepository(Candidate).createQueryBuilder("c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber })
       .getOne();
     if (!candidate) return res.status(404).json({ message: "Candidate not found" });
 
@@ -283,7 +283,7 @@ router.get("/print/:type", authenticateJWT, async (req: any, res) => {
         title: "EXAMINATION SLIP",
         candidate: {
           fullName: candidate.fullName,
-          examNumber: candidate.examNumber,
+          matricNumber: candidate.matricNumber,
           email: candidate.email,
           phone: candidate.phoneNumber,
           subjects: candidate.subjectCombination
@@ -303,7 +303,7 @@ router.get("/print/:type", authenticateJWT, async (req: any, res) => {
 
       const attempt = await AppDataSource.getRepository(Attempt).createQueryBuilder("a")
         .where("a.id = :attemptId", { attemptId })
-        .andWhere("LOWER(TRIM(a.userId)) = LOWER(TRIM(:examNumber))", { examNumber })
+        .andWhere("LOWER(TRIM(a.userId)) = LOWER(TRIM(:matricNumber))", { matricNumber })
         .getOne();
 
       if (!attempt) return res.status(404).json({ message: "Result not found" });
@@ -313,7 +313,7 @@ router.get("/print/:type", authenticateJWT, async (req: any, res) => {
         title: "EXAMINATION RESULT SLIP",
         candidate: {
           fullName: candidate.fullName,
-          examNumber: candidate.examNumber
+          matricNumber: candidate.matricNumber
         },
         result: {
           score: attempt.score,

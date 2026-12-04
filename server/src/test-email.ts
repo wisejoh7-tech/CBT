@@ -23,7 +23,7 @@ async function testEmail() {
     console.log("Sending test email using sendEmailSafely...");
     const success = await sendEmailSafely({
       to: config.mail.user || "delivered@resend.dev",
-      subject: "Test Email via Resend / VIVI CBT",
+      subject: "Test Email via Resend / Kesia Nursing CBT",
       text: "If you see this, your Resend/Email configuration is working!",
     });
 

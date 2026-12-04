@@ -16,16 +16,16 @@
     },
     "Candidate": {
       "title": "Candidate Registration",
-      "description": "Records candidates enrolled for exams with their exam numbers.",
+      "description": "Records candidates enrolled for exams with their matriculation numbers.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
-        "examNumber": { "type": "string" },
+        "matricNumber": { "type": "string" },
         "fullName": { "type": "string" },
         "status": { "type": "string", "enum": ["active", "suspended"] },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["examNumber", "fullName"]
+      "required": ["matricNumber", "fullName"]
     },
     "Exam": {
       "title": "Exam Definition",

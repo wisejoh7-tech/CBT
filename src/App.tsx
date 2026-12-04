@@ -30,7 +30,7 @@ import Privacy from '@/src/pages/Privacy';
 const ProtectedRoute = ({ children, adminOnly = false }: { children: React.ReactNode, adminOnly?: boolean }) => {
   const { user, profile, loading } = useAuth();
 
-  if (loading) return <div className="flex items-center justify-center h-screen bg-slate-50 font-sans text-muted-foreground animate-pulse">Loading VIVI Portal...</div>;
+  if (loading) return <div className="flex items-center justify-center h-screen bg-slate-50 font-sans text-muted-foreground animate-pulse">Loading Kesia Portal...</div>;
   if (!user) {
     if (adminOnly) return <Navigate to="/staff" />;
     return <Navigate to="/candidate-login" />;
@@ -48,13 +48,13 @@ const ProtectedRoute = ({ children, adminOnly = false }: { children: React.React
 const PublicRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, profile, loading } = useAuth();
 
-  if (loading) return <div className="flex items-center justify-center h-screen bg-slate-50 font-sans text-muted-foreground animate-pulse">Loading VIVI Portal...</div>;
+  if (loading) return <div className="flex items-center justify-center h-screen bg-slate-50 font-sans text-muted-foreground animate-pulse">Loading Kesia Portal...</div>;
 
   if (user && profile) {
     const isAnyAdmin = profile.role === 'admin' || profile.role === 'super_admin' || profile.role === 'reg_admin';
     if (isAnyAdmin) return <Navigate to="/admin" />;
 
-    if (profile.loginMethod === 'examNumber') {
+    if (profile.loginMethod === 'matricNumber') {
       return <Navigate to="/instructions/unified" />;
     }
     return <Navigate to="/dashboard" />;
@@ -200,10 +200,10 @@ export default function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/privacy" element={<Privacy />} />
-            <Route path="/exam-slip/:examNumber" element={<ProtectedRoute><ExamSlip /></ProtectedRoute>} />
+            <Route path="/exam-slip/:matricNumber" element={<ProtectedRoute><ExamSlip /></ProtectedRoute>} />
             <Route path="/results" element={<ResultChecker />} />
-            <Route path="/result-slip/:examNumber" element={<ResultSlip />} />
-            <Route path="/verify/:examNumber" element={<ResultSlip isVerification />} />
+            <Route path="/result-slip/:matricNumber" element={<ResultSlip />} />
+            <Route path="/verify/:matricNumber" element={<ResultSlip isVerification />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           <Toaster position="top-center" />

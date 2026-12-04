@@ -1,7 +1,7 @@
-# VIVI CBT FINANCIAL, BANKING & ACCOUNTING MODULE DOCUMENTATION
+# Kesia Nursing CBT FINANCIAL, BANKING & ACCOUNTING MODULE DOCUMENTATION
 
 ## OVERVIEW
-The VIVI CBT Financial Module provides a enterprise-grade, double-entry accounting ledger, bank account management, automated reconciliation engine, student fee payment processing, and real-time financial reporting for CBT centers and educational institutions.
+The Kesia Nursing CBT Financial Module provides a enterprise-grade, double-entry accounting ledger, bank account management, automated reconciliation engine, student fee payment processing, and real-time financial reporting for CBT centers and educational institutions.
 
 ---
 
@@ -42,7 +42,7 @@ The VIVI CBT Financial Module provides a enterprise-grade, double-entry accounti
 - **Fields**:
   - `id`: UUID
   - `reference`: String (Unique)
-  - `candidateId`: String (Candidate Exam Number)
+  - `candidateId`: String (Candidate Matriculation Number)
   - `amount`: Decimal (15, 2)
   - `currency`: String
   - `paymentMethod`: String (`card`)
@@ -75,7 +75,7 @@ The VIVI CBT Financial Module provides a enterprise-grade, double-entry accounti
 - `GET /finance/journal-entries`: Fetch journal entries with line items
 - `POST /finance/journal-entries`: Post balanced double-entry transaction
 - `GET /finance/ledger`: Fetch general ledger summary and account balances
-- `GET /finance/candidate-payment-status/:examNumber`: Fetch student exam fee payment status
+- `GET /finance/candidate-payment-status/:matricNumber`: Fetch student exam fee payment status
 - `POST /finance/pay-exam-fee`: Verify card fee payment and unlock candidate exam terminal access
 - `POST /finance/refund-exam-fee`: Process fee refund (Admin only)
 

@@ -7,14 +7,14 @@ export interface AuthRequest extends Request {
   user?: {
     id: string;
     role: string;
-    examNumber?: string;
+    matricNumber?: string;
   };
 }
 
 type JwtPayload = DefaultJwtPayload & {
   id?: string;
   role?: string;
-  examNumber?: string;
+  matricNumber?: string;
 };
 
 const getJwtSecret = () => config?.JWT_SECRET ?? process.env.JWT_SECRET ?? "secret";
@@ -44,7 +44,7 @@ export const authenticateJWT = (req: AuthRequest, res: Response, next: NextFunct
     req.user = {
       id: String(payload.id),
       role: String(payload.role ?? "user"),
-      examNumber: payload.examNumber,
+      matricNumber: payload.matricNumber,
     };
 
     next();

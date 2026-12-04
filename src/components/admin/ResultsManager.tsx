@@ -185,7 +185,7 @@ export const ResultsManager: React.FC<ResultsManagerProps> = ({
             </thead>
             <tbody className="divide-y divide-primary/5 font-bold uppercase">
               {completedAttempts.map(a => {
-                const candidate = candidates.find(c => c.examNumber === a.userId);
+                const candidate = candidates.find(c => c.matricNumber === a.userId);
                 const trustScore = a.trustScore ?? 100;
                 const isReleased = a.released || a.isReleased;
                 return (

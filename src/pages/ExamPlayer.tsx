@@ -80,7 +80,7 @@ export default function ExamPlayer() {
   const reportProgress = useCallback((currentAnswers: Record<string, number>) => {
     if (socket && user && profile) {
       socket.emit('update-progress', {
-        userId: profile.examNumber || user.uid,
+        userId: profile.matricNumber || user.uid,
         examId: examId || 'unified',
         progress: {
           answeredCount: Object.keys(currentAnswers).length,
@@ -125,7 +125,7 @@ export default function ExamPlayer() {
 
   useEffect(() => {
     if (socket && profile) {
-      socket.emit('join-candidate-chat', profile.examNumber);
+      socket.emit('join-candidate-chat', profile.matricNumber);
       socket.on('new-message', (msg: any) => {
         setMessages(prev => [...prev, msg]);
         if (!chatOpen) toast.info(`Message from Proctor: ${msg.message.substring(0, 30)}...`);
@@ -145,7 +145,7 @@ export default function ExamPlayer() {
     if (!newMessage.trim() || !socket || !profile) return;
     const msg = {
       to: 'admin',
-      from: profile.examNumber,
+      from: profile.matricNumber,
       fromName: profile.fullName || profile.displayName,
       message: newMessage
     };
@@ -523,7 +523,7 @@ export default function ExamPlayer() {
       {/* Security Watermark Overlay */}
       <div className="fixed inset-0 pointer-events-none z-40 flex items-center justify-center opacity-[0.04] select-none rotate-[-25deg]">
         <p className="text-4xl md:text-6xl font-black text-slate-900 tracking-widest text-center uppercase whitespace-nowrap">
-          {profile?.examNumber || 'CBT CANDIDATE'} • SECURE TERMINAL SESSION • {new Date().toLocaleTimeString()}
+          {profile?.matricNumber || 'CBT CANDIDATE'} • SECURE TERMINAL SESSION • {new Date().toLocaleTimeString()}
         </p>
       </div>
       <header className="h-14 px-3 sm:px-6 flex items-center justify-between border-b border-primary/10 bg-white sticky top-0 z-50">
@@ -541,7 +541,7 @@ export default function ExamPlayer() {
               <Monitor className="w-5 h-5" />
               <User className="w-2.5 h-2.5 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             </div>
-            <span className="text-[8px] font-black tracking-[0.15em] leading-none text-left">JAMB Standard<br/>Examination Portal</span>
+            <span className="text-[8px] font-black tracking-[0.15em] leading-none text-left">Kesia Nursing Council<br/>Examination Portal</span>
           </div>
         </div>
 

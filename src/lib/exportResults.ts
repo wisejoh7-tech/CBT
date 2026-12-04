@@ -2,7 +2,7 @@ import * as XLSX from 'xlsx';
 import { Attempt, Candidate, Exam } from '@/src/types';
 
 export interface FormattedResultRow {
-  'Exam Number': string;
+  'Matriculation Number': string;
   'Full Name': string;
   'Email': string;
   'Phone Number': string;
@@ -28,7 +28,7 @@ export function formatResultData(
 ): FormattedResultRow[] {
   return attempts.map(attempt => {
     const candidate = candidates.find(
-      c => c.examNumber === attempt.userId || c.id === attempt.userId
+      c => c.matricNumber === attempt.userId || c.id === attempt.userId
     );
     const exam = exams.find(e => e.id === attempt.examId);
     const examTitle = exam
@@ -44,7 +44,7 @@ export function formatResultData(
         : '0%';
 
     return {
-      'Exam Number': candidate?.examNumber || attempt.userId,
+      'Matriculation Number': candidate?.matricNumber || attempt.userId,
       'Full Name': candidate?.fullName || 'N/A',
       'Email': candidate?.email || 'N/A',
       'Phone Number': candidate?.phoneNumber || 'N/A',
@@ -79,7 +79,7 @@ export function formatAllCandidatesResultData(
 ): FormattedResultRow[] {
   return candidates.map(candidate => {
     const candidateAttempts = attempts.filter(
-      a => a.userId === candidate.examNumber || a.userId === candidate.id
+      a => a.userId === candidate.matricNumber || a.userId === candidate.id
     );
     // Sort to get latest completed attempt if present
     const attempt =
@@ -101,7 +101,7 @@ export function formatAllCandidatesResultData(
         : 'N/A';
 
     return {
-      'Exam Number': candidate.examNumber,
+      'Matriculation Number': candidate.matricNumber,
       'Full Name': candidate.fullName,
       'Email': candidate.email || 'N/A',
       'Phone Number': candidate.phoneNumber || 'N/A',

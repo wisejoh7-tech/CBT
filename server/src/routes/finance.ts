@@ -294,13 +294,13 @@ router.get("/ledger", authenticateJWT, authorizeRoles("admin", "super_admin", "r
   }
 });
 
-// GET /candidate-payment-status/:examNumber - Fetch student payment status
-router.get("/candidate-payment-status/:examNumber", authenticateJWT, async (req: AuthRequest, res: Response) => {
+// GET /candidate-payment-status/:matricNumber - Fetch student payment status
+router.get("/candidate-payment-status/:matricNumber", authenticateJWT, async (req: AuthRequest, res: Response) => {
   try {
-    const { examNumber } = req.params;
+    const { matricNumber } = req.params;
     const candidateRepo = AppDataSource.getRepository(Candidate);
     const candidate = await candidateRepo.createQueryBuilder("c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber })
       .getOne();
 
     if (!candidate) {
@@ -308,7 +308,7 @@ router.get("/candidate-payment-status/:examNumber", authenticateJWT, async (req:
     }
 
     res.json({
-      examNumber: candidate.examNumber,
+      matricNumber: candidate.matricNumber,
       fullName: candidate.fullName,
       isFeePaid: Boolean(candidate.isFeePaid),
       feeAmount: Number(candidate.feeAmount || 5000.00),
@@ -323,7 +323,7 @@ router.get("/candidate-payment-status/:examNumber", authenticateJWT, async (req:
 // POST /pay-exam-fee - Student Card Payment Verification
 router.post("/pay-exam-fee", authenticateJWT, async (req: AuthRequest, res: Response) => {
   const paySchema = z.object({
-    examNumber: z.string().min(1, "Exam number is required"),
+    matricNumber: z.string().min(1, "Matriculation number is required"),
     cardHolderName: z.string().min(2, "Cardholder name is required"),
     lastFourDigits: z.string().optional(),
     amount: z.number().optional().default(5000.00),
@@ -335,7 +335,7 @@ router.post("/pay-exam-fee", authenticateJWT, async (req: AuthRequest, res: Resp
     return res.status(400).json({ message: "Validation failed", errors: validation.error.flatten().fieldErrors });
   }
 
-  const { examNumber, cardHolderName, lastFourDigits, amount, idempotencyKey } = validation.data;
+  const { matricNumber, cardHolderName, lastFourDigits, amount, idempotencyKey } = validation.data;
 
   await ensureDefaultAccounts();
 
@@ -345,7 +345,7 @@ router.post("/pay-exam-fee", authenticateJWT, async (req: AuthRequest, res: Resp
 
   try {
     const candidate = await queryRunner.manager.createQueryBuilder(Candidate, "c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber })
       .getOne();
 
     if (!candidate) {
@@ -367,7 +367,7 @@ router.post("/pay-exam-fee", authenticateJWT, async (req: AuthRequest, res: Resp
     // 1. Record Payment Transaction
     const paymentTx = queryRunner.manager.create(PaymentTransaction, {
       reference,
-      candidateId: candidate.examNumber,
+      candidateId: candidate.matricNumber,
       amount,
       currency: "NGN",
       paymentMethod: "card",
@@ -394,10 +394,10 @@ router.post("/pay-exam-fee", authenticateJWT, async (req: AuthRequest, res: Resp
     // 3. Post Balanced Double-Entry Journal Entry (DR: Bank Asset, CR: Exam Fee Revenue)
     const journalEntry = queryRunner.manager.create(JournalEntry, {
       entryNumber: `JE-PAY-${reference}`,
-      description: `Exam Fee Payment by ${candidate.fullName} (${candidate.examNumber})`,
+      description: `Exam Fee Payment by ${candidate.fullName} (${candidate.matricNumber})`,
       reference,
       status: "posted",
-      createdBy: req.user?.id || candidate.examNumber,
+      createdBy: req.user?.id || candidate.matricNumber,
     });
 
     const savedEntry = await queryRunner.manager.save(JournalEntry, journalEntry);
@@ -437,9 +437,9 @@ router.post("/pay-exam-fee", authenticateJWT, async (req: AuthRequest, res: Resp
     await createLog({
       type: "finance",
       severity: "info",
-      message: `Card Payment Verified for candidate ${candidate.fullName} (${candidate.examNumber}) - Ref: ${reference} (₦${amount})`,
-      userId: candidate.examNumber,
-      metadata: { examNumber, reference, amount }
+      message: `Card Payment Verified for candidate ${candidate.fullName} (${candidate.matricNumber}) - Ref: ${reference} (₦${amount})`,
+      userId: candidate.matricNumber,
+      metadata: { matricNumber, reference, amount }
     });
 
     res.status(200).json({
@@ -462,13 +462,13 @@ router.post("/pay-exam-fee", authenticateJWT, async (req: AuthRequest, res: Resp
 // POST /refund-exam-fee - Admin Fee Refund
 router.post("/refund-exam-fee", authenticateJWT, authorizeRoles("admin", "super_admin"), async (req: AuthRequest, res: Response) => {
   try {
-    const { candidateExamNumber, reason } = req.body;
-    if (!candidateExamNumber) {
-      return res.status(400).json({ message: "Candidate examination number is required" });
+    const { candidateMatricNumber, reason } = req.body;
+    if (!candidateMatricNumber) {
+      return res.status(400).json({ message: "Candidate matriculation number is required" });
     }
 
     const candidateRepo = AppDataSource.getRepository(Candidate);
-    const candidate = await candidateRepo.findOneBy({ examNumber: candidateExamNumber });
+    const candidate = await candidateRepo.findOneBy({ matricNumber: candidateMatricNumber });
 
     if (!candidate) {
       return res.status(404).json({ message: "Candidate not found" });
@@ -486,9 +486,9 @@ router.post("/refund-exam-fee", authenticateJWT, authorizeRoles("admin", "super_
     await createLog({
       type: "finance",
       severity: "warning",
-      message: `Exam Fee Refunded for candidate ${candidate.fullName} (${candidate.examNumber}) - Reason: ${reason || 'Admin Refund'}`,
+      message: `Exam Fee Refunded for candidate ${candidate.fullName} (${candidate.matricNumber}) - Reason: ${reason || 'Admin Refund'}`,
       userId: req.user?.id || "system",
-      metadata: { candidateExamNumber, oldRef, reason }
+      metadata: { candidateMatricNumber, oldRef, reason }
     });
 
     res.json({ message: `Refund processed for ${candidate.fullName}. Exam access locked.` });

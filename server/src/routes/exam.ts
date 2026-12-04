@@ -169,15 +169,15 @@ router.post("/:id/ai-generate", authenticateJWT, authorizeRoles("admin", "super_
 import { sendSMS } from "../lib/sms";
 
 /**
- * Helper to find candidate for a given attempt, matching by examNumber, id, or email.
+ * Helper to find candidate for a given attempt, matching by matricNumber, id, or email.
  */
-export async function findCandidateForAttempt(userId: string): Promise<Candidate | { id: string; examNumber: string; fullName: string; email: string; phoneNumber?: string } | null> {
+export async function findCandidateForAttempt(userId: string): Promise<Candidate | { id: string; matricNumber: string; fullName: string; email: string; phoneNumber?: string } | null> {
   if (!userId) return null;
   const cleanId = userId.trim();
   const candidateRepo = AppDataSource.getRepository(Candidate);
 
   const candidate = await candidateRepo.createQueryBuilder("c")
-    .where("LOWER(TRIM(c.examNumber)) = LOWER(:userId)", { userId: cleanId })
+    .where("LOWER(TRIM(c.matricNumber)) = LOWER(:userId)", { userId: cleanId })
     .orWhere("LOWER(TRIM(c.id)) = LOWER(:userId)", { userId: cleanId })
     .orWhere("LOWER(TRIM(c.email)) = LOWER(:userId)", { userId: cleanId })
     .getOne();
@@ -187,7 +187,7 @@ export async function findCandidateForAttempt(userId: string): Promise<Candidate
   // Fallback to searching User repository
   const userRepo = AppDataSource.getRepository(User);
   const user = await userRepo.createQueryBuilder("u")
-    .where("LOWER(TRIM(u.examNumber)) = LOWER(:userId)", { userId: cleanId })
+    .where("LOWER(TRIM(u.matricNumber)) = LOWER(:userId)", { userId: cleanId })
     .orWhere("LOWER(TRIM(u.id)) = LOWER(:userId)", { userId: cleanId })
     .orWhere("LOWER(TRIM(u.email)) = LOWER(:userId)", { userId: cleanId })
     .getOne();
@@ -195,7 +195,7 @@ export async function findCandidateForAttempt(userId: string): Promise<Candidate
   if (user) {
     return {
       id: user.id,
-      examNumber: user.examNumber || user.id,
+      matricNumber: user.matricNumber || user.id,
       fullName: user.displayName || "Candidate",
       email: user.email,
     };
@@ -208,7 +208,7 @@ export async function findCandidateForAttempt(userId: string): Promise<Candidate
  * Dispatches email and SMS notifications to a candidate upon result release.
  */
 export async function sendResultReleaseNotifications(
-  candidate: Candidate | { fullName: string; email: string; phoneNumber?: string; examNumber?: string },
+  candidate: Candidate | { fullName: string; email: string; phoneNumber?: string; matricNumber?: string },
   attempt: Attempt
 ): Promise<{ emailSent: boolean; smsSent: boolean }> {
   let emailSent = false;
@@ -217,7 +217,7 @@ export async function sendResultReleaseNotifications(
   const score = attempt.score ?? 0;
   const totalPossible = attempt.totalPossible ?? 0;
   const candidateName = candidate.fullName || "Candidate";
-  const scoreMsg = `VIVI CBT: Hello ${candidateName}, your exam results have been released. Score: ${score}/${totalPossible}. Visit the portal to print your slip.`;
+  const scoreMsg = `Kesia Nursing CBT: Hello ${candidateName}, your exam results have been released. Score: ${score}/${totalPossible}. Visit the portal to print your slip.`;
 
   // Build subject breakdown HTML if present in attempt.results
   let subjectsHtml = "";
@@ -272,14 +272,14 @@ export async function sendResultReleaseNotifications(
           <div style="font-family: sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; background: #ffffff;">
             <h2 style="color: #0EA5E9; margin-top: 0;">Result Notification</h2>
             <p>Hello <b>${candidateName}</b>,</p>
-            <p>Your performance record for the VIVI Standard Examination has been verified and released.</p>
+            <p>Your performance record for the Kesia Nursing Examination has been verified and released.</p>
             <div style="background: #f8fafc; padding: 20px; border-radius: 12px; margin: 20px 0; border: 1px solid #e2e8f0;">
               <p style="margin: 0; font-size: 14px; color: #64748b;">AGGREGATE SCORE</p>
               <p style="margin: 5px 0 0 0; font-size: 32px; font-weight: 900; color: #0EA5E9;">${score} / ${totalPossible} <span style="font-size: 18px; color: #64748b; font-weight: normal;">(${percentage}%)</span></p>
             </div>
             ${subjectsHtml}
             <p>You can now log in to your candidate dashboard to view the full breakdown and print your official result slip.</p>
-            <p style="font-size: 12px; color: #94a3b8; margin-top: 40px; border-top: 1px solid #f1f5f9; padding-top: 15px;">&copy; 2026 VIVI CBT Systems. This is an automated notification.</p>
+            <p style="font-size: 12px; color: #94a3b8; margin-top: 40px; border-top: 1px solid #f1f5f9; padding-top: 15px;">&copy; 2026 Kesia College of Nursing Sciences. This is an automated notification.</p>
           </div>
         `
       });
@@ -308,7 +308,7 @@ export async function sendResultReleaseNotifications(
 
 // Get my attempts
 router.get("/attempts/my", authenticateJWT, async (req: any, res) => {
-  const userId = req.user.examNumber || req.user.id;
+  const userId = req.user.matricNumber || req.user.id;
   const attempts = await AppDataSource.getRepository(Attempt).find({
     where: { userId },
     order: { startedAt: "DESC" },
@@ -442,7 +442,7 @@ router.post("/attempts/:id/reset", authenticateJWT, authorizeRoles("admin", "sup
     if (!attempt) return res.status(404).json({ message: "Attempt not found" });
 
     // Clear candidate's assigned active exam
-    const candidate = await candidateRepo.findOneBy({ examNumber: attempt.userId });
+    const candidate = await candidateRepo.findOneBy({ matricNumber: attempt.userId });
     if (candidate && candidate.assignedExamId) {
       candidate.assignedExamId = null as any;
       await candidateRepo.save(candidate);
@@ -466,7 +466,7 @@ router.post("/attempts/:id/reset", authenticateJWT, authorizeRoles("admin", "sup
 
 // Create/Start attempt
 router.post("/attempt", authenticateJWT, async (req: any, res) => {
-  const userId = req.user.examNumber || req.user.id;
+  const userId = req.user.matricNumber || req.user.id;
   const attemptRepo = AppDataSource.getRepository(Attempt);
 
   const attempt = attemptRepo.create({
@@ -549,7 +549,7 @@ router.post("/attempt/:id/submit", authenticateJWT, async (req: any, res) => {
 
     if (attempt.examId === 'unified' as any) {
       // For unified exams, fetch candidate profile to get subjects
-      const candidate = await AppDataSource.getRepository(Candidate).findOneBy({ examNumber: attempt.userId });
+      const candidate = await AppDataSource.getRepository(Candidate).findOneBy({ matricNumber: attempt.userId });
       const subjectNames = candidate?.subjectCombination || [];
 
       if (subjectNames.length > 0) {
@@ -653,17 +653,17 @@ router.post("/attempt/:id/submit", authenticateJWT, async (req: any, res) => {
 
 // Public Check Result Endpoint
 router.post("/public/check-result", async (req, res) => {
-  const { examNumber, attemptId, pin } = req.body;
-  if (!examNumber || typeof examNumber !== "string") {
-    return res.status(400).json({ message: "Exam number is required" });
+  const { matricNumber, attemptId, pin } = req.body;
+  if (!matricNumber || typeof matricNumber !== "string") {
+    return res.status(400).json({ message: "Matriculation number is required" });
   }
 
-  const cleanExamNumber = examNumber.trim().toLowerCase();
+  const cleanMatricNumber = matricNumber.trim().toLowerCase();
 
   try {
     const candidateRepo = AppDataSource.getRepository(Candidate);
     const candidate = await candidateRepo.createQueryBuilder("c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber: cleanExamNumber })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber: cleanMatricNumber })
       .getOne();
 
     if (!candidate) {
@@ -676,7 +676,7 @@ router.post("/public/check-result", async (req, res) => {
 
     const attemptRepo = AppDataSource.getRepository(Attempt);
     const identifiers = Array.from(new Set([
-      candidate.examNumber?.trim().toLowerCase(),
+      candidate.matricNumber?.trim().toLowerCase(),
       candidate.id?.trim().toLowerCase(),
       candidate.email?.trim().toLowerCase()
     ].filter(Boolean)));

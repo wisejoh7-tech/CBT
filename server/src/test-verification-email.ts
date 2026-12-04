@@ -7,7 +7,7 @@ dotenv.config();
 async function testVerificationEmail() {
   console.log("--- Testing sendVerificationEmail ---");
   const testEmail = config.mail?.user || "test@example.com";
-  const testLink = "https://vivicbt.com/verify?token=123456";
+  const testLink = "https://kesianursingcbt.com/verify?token=123456";
 
   console.log(`Sending verification email to: ${testEmail}`);
   try {

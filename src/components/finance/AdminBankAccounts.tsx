@@ -188,7 +188,7 @@ export function AdminBankAccounts() {
                 <Label className="text-xs font-bold text-slate-600">Account Name</Label>
                 <Input
                   required
-                  placeholder="e.g., VIVI CBT System Limited"
+                  placeholder="e.g., Kesia Nursing CBT System Limited"
                   value={form.accountName}
                   onChange={e => setForm({ ...form, accountName: e.target.value })}
                   className="h-11 rounded-xl bg-slate-50 font-medium text-sm"

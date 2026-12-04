@@ -72,7 +72,7 @@ export const PerformanceAnalytics: React.FC = () => {
                     <div key={i} className="p-5 rounded-3xl bg-white/5 border border-white/10 flex justify-between items-center group hover:bg-white/10 transition-all">
                        <div>
                           <p className="font-black text-sm uppercase truncate max-w-[150px]">{c.fullName}</p>
-                          <p className="text-[9px] font-bold text-white/30 tracking-widest">{c.examNumber}</p>
+                          <p className="text-[9px] font-bold text-white/30 tracking-widest">{c.matricNumber}</p>
                        </div>
                        <div className="text-right">
                           <p className="font-black text-lg leading-none">{c.percentage}%</p>
@@ -108,7 +108,7 @@ export const PerformanceAnalytics: React.FC = () => {
                     <tr key={i} className="group hover:bg-slate-50/50 transition-all">
                        <td className="py-5">
                           <p className="text-xs font-black text-slate-700">{c.fullName}</p>
-                          <p className="text-[8px] text-slate-300 tracking-widest">{c.examNumber}</p>
+                          <p className="text-[8px] text-slate-300 tracking-widest">{c.matricNumber}</p>
                        </td>
                        <td className="py-5">
                           <div className="w-24 mx-auto h-1.5 bg-slate-100 rounded-full overflow-hidden">

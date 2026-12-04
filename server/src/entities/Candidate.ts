@@ -6,7 +6,7 @@ export class Candidate {
   id!: string;
 
   @Column({ type: "varchar", length: 50, unique: true })
-  examNumber!: string;
+  matricNumber!: string;
 
   @Column({ type: "varchar", length: 255 })
   fullName!: string;
@@ -36,7 +36,7 @@ export class Candidate {
   faceUrl?: string;
 
   @Column({ type: "text", nullable: true })
-  waecResultUrl?: string;
+  admissionDocumentUrl?: string;
 
   @Column({ type: "varchar", length: 50, nullable: true })
   pin?: string;

@@ -27,7 +27,7 @@ async function testNotifications() {
     const success = await sendEmailSafely({
       to: testEmail,
       subject: "🔔 Test Notification",
-      text: "This is a test email from the VIVI CBT system."
+      text: "This is a test email from the Kesia Nursing CBT system."
     });
     if (success) {
       console.log("✅ Email sent successfully");
@@ -41,7 +41,7 @@ async function testNotifications() {
   // 2. Test SMS
   console.log(`Testing SMS to: ${testPhone}`);
   try {
-    await sendSMS(testPhone, "VIVI CBT: This is a test SMS message.");
+    await sendSMS(testPhone, "Kesia Nursing CBT: This is a test SMS message.");
     console.log("✅ SMS process initiated (check logs for success/failure)");
   } catch (error) {
     console.error("❌ SMS failed:", error);

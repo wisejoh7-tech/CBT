@@ -178,13 +178,13 @@ export const ExamHall: React.FC<ExamHallProps> = ({
           <ScrollArea className="flex-1 p-4">
              <div className="space-y-2">
                 {candidates.map(c => (
-                  <div key={c.examNumber} onClick={() => setEditingCandidate(c)} className="p-3 bg-slate-50 rounded-xl flex items-center gap-3 border border-transparent hover:border-primary/10 hover:bg-white hover:shadow-md transition-all group cursor-pointer">
+                  <div key={c.matricNumber} onClick={() => setEditingCandidate(c)} className="p-3 bg-slate-50 rounded-xl flex items-center gap-3 border border-transparent hover:border-primary/10 hover:bg-white hover:shadow-md transition-all group cursor-pointer">
                      <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center font-black text-primary/30 text-[10px] shadow-inner shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
                        {c.assignedSeatNumber || '?'}
                      </div>
                      <div className="min-w-0 flex-1">
                         <p className="font-black text-[10px] text-slate-800 uppercase truncate leading-none mb-1">{c.fullName}</p>
-                        <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest truncate">{c.examNumber}</p>
+                        <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest truncate">{c.matricNumber}</p>
                      </div>
                   </div>
                 ))}

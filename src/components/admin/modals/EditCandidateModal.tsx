@@ -33,8 +33,8 @@ export const EditCandidateModal: React.FC<EditCandidateModalProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label className="text-xs font-black text-primary/60 tracking-widest uppercase">EXAM NUMBER</Label>
-                <Input value={candidate.examNumber} disabled className="h-16 px-6 rounded-2xl bg-slate-100 border-none font-bold opacity-60 text-base sm:text-lg" />
+                <Label className="text-xs font-black text-primary/60 tracking-widest uppercase">MATRICULATION NUMBER</Label>
+                <Input value={candidate.matricNumber} disabled className="h-16 px-6 rounded-2xl bg-slate-100 border-none font-bold opacity-60 text-base sm:text-lg" />
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-black text-primary/60 tracking-widest uppercase">FULL NAME</Label>

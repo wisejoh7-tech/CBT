@@ -7,7 +7,7 @@ interface StudentRegistryProps {
   candidates: Candidate[];
   setShowAddCandidate: (val: boolean) => void;
   setEditingCandidate: (c: Candidate) => void;
-  handleDeleteCandidate: (examNumber: string) => void;
+  handleDeleteCandidate: (matricNumber: string) => void;
   navigate: (path: string) => void;
 }
 
@@ -43,7 +43,7 @@ export const StudentRegistry: React.FC<StudentRegistryProps> = ({
             </thead>
             <tbody className="divide-y divide-primary/5 font-bold">
               {candidates.map(c => (
-                <tr key={c.examNumber} className="hover:bg-slate-50/30 transition-all group">
+                <tr key={c.matricNumber} className="hover:bg-slate-50/30 transition-all group">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-primary/5 flex items-center justify-center font-black text-primary text-xs uppercase shadow-inner">
@@ -57,7 +57,7 @@ export const StudentRegistry: React.FC<StudentRegistryProps> = ({
                   </td>
                   <td className="px-6 py-4">
                     <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-lg font-black text-[9px] tracking-widest uppercase border border-slate-200">
-                      {c.examNumber}
+                      {c.matricNumber}
                     </span>
                   </td>
                   <td className="px-6 py-4">
@@ -71,10 +71,10 @@ export const StudentRegistry: React.FC<StudentRegistryProps> = ({
                       <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-500 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors" onClick={() => setEditingCandidate(c)}>
                         <Edit className="w-3.5 h-3.5" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-primary bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors" onClick={() => navigate(`/exam-slip/${c.examNumber}`)}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-primary bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors" onClick={() => navigate(`/exam-slip/${c.matricNumber}`)}>
                         <Printer className="w-3.5 h-3.5" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-500 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors" onClick={() => handleDeleteCandidate(c.examNumber)}>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-500 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors" onClick={() => handleDeleteCandidate(c.matricNumber)}>
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
                     </div>

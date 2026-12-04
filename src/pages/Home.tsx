@@ -24,7 +24,7 @@ export default function Home() {
   const handleHomeLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!identifier.trim()) {
-      toast.error("Please enter your Examination Number or Email Address.");
+      toast.error("Please enter your Matriculation Number or Email Address.");
       return;
     }
     if (!password) {
@@ -58,7 +58,7 @@ export default function Home() {
       <nav className="sticky top-0 w-full bg-white/90 backdrop-blur-md border-b border-primary/5 px-8 py-4 flex justify-between items-center z-[100]">
         <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-primary/10">V</div>
-          <span className="font-black text-xl tracking-tighter text-primary">VIVI CBT</span>
+          <span className="font-black text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
         </div>
 
         <div className="hidden md:flex items-center gap-4 flex-wrap justify-end">
@@ -138,7 +138,7 @@ export default function Home() {
               </motion.h1>
 
               <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-sm md:text-base text-slate-600 font-medium mb-8 max-w-xl leading-relaxed">
-                Welcome to VIVI CBT Systems, where cutting-edge technology meets academic excellence. Experience a secure, fair, and seamless examination environment.
+                Welcome to Kesia College of Nursing Sciences, where cutting-edge technology meets academic excellence. Experience a secure, fair, and seamless examination environment.
               </motion.p>
 
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 flex-wrap">
@@ -168,14 +168,14 @@ export default function Home() {
                   <form onSubmit={handleHomeLogin} className="space-y-5">
                     <div className="space-y-2 text-left">
                       <Label className="text-[10px] font-black text-primary/70 tracking-widest uppercase">
-                        Examination Number or Email
+                        Matriculation Number or Email
                       </Label>
                       <div className="relative group">
                         <Input
                           type="text"
                           value={identifier}
                           onChange={(e) => setIdentifier(e.target.value)}
-                          placeholder="Exam Number or Email"
+                          placeholder="Matriculation Number or Email"
                           className="h-11 px-4 rounded-xl bg-slate-50 border-primary/10 focus:border-primary font-bold text-sm text-slate-800 transition-all placeholder:text-xs placeholder:font-normal"
                           required
                         />
@@ -272,14 +272,14 @@ export default function Home() {
                    <Monitor className="w-7 h-7 text-blue-600" />
                 </div>
                 <h4 className="font-black text-xs mb-3 tracking-widest">Digital Interface</h4>
-                <p className="text-[10px] font-bold text-primary/40 leading-relaxed">High-fidelity VIVI CBT simulation terminal designed for peak performance.</p>
+                <p className="text-[10px] font-bold text-primary/40 leading-relaxed">High-fidelity Kesia Nursing CBT simulation terminal designed for peak performance.</p>
               </Card>
               <Card className="p-8 bg-primary rounded-[32px] text-white shadow-2xl shadow-primary/20 hover:scale-105 transition-all">
                 <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center mb-6">
                    <BookOpen className="w-7 h-7 text-white" />
                 </div>
                 <h4 className="font-black text-sm mb-3 tracking-widest">Global Curriculum</h4>
-                <p className="text-[10px] font-bold text-white/40 leading-relaxed">Comprehensive management for all VIVI cbt elective subjects and combinations.</p>
+                <p className="text-[10px] font-bold text-white/40 leading-relaxed">Comprehensive management for all Kesia cbt elective subjects and combinations.</p>
               </Card>
             </div>
           </div>
@@ -316,7 +316,7 @@ export default function Home() {
       <footer className="py-16 border-t-2 border-primary/5 text-center bg-slate-50 px-8">
         <div className="flex items-center justify-center gap-3 mb-10">
           <div className="w-9 h-9 bg-primary rounded-lg flex items-center justify-center text-white font-black text-lg shadow-lg shadow-primary/20">V</div>
-          <span className="font-black text-lg tracking-tighter text-primary">VIVI CBT SYSTEMS</span>
+          <span className="font-black text-lg tracking-tighter text-primary">KESIA COLLEGE OF NURSING SCIENCES</span>
         </div>
         <div className="max-w-2xl mx-auto space-y-8">
           <div className="flex justify-center gap-6 flex-wrap px-4">
@@ -336,7 +336,7 @@ export default function Home() {
             ))}
           </div>
           <p className="text-[10px] font-black text-primary/30 tracking-[0.3em] leading-relaxed">
-            &copy; {new Date().getFullYear()} VIVI CBT Systems. All Rights Reserved. <br/>
+            &copy; {new Date().getFullYear()} Kesia College of Nursing Sciences. All Rights Reserved. <br/>
             Engineered for academic integrity and global excellence.
           </p>
           

@@ -15,7 +15,7 @@ export default function Terms() {
       <header className="h-20 bg-white/80 backdrop-blur-md border-b border-primary/5 px-8 flex justify-between items-center sticky top-0 z-50">
         <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-primary/20">V</div>
-          <span className="font-black text-xl tracking-tighter text-primary">VIVI CBT</span>
+          <span className="font-black text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
         </div>
         <Button variant="ghost" onClick={() => navigate('/')} className="text-primary/40 hover:text-primary gap-2 font-black text-[10px] tracking-widest uppercase">
           <ArrowLeft className="w-4 h-4" /> Back to Home
@@ -38,10 +38,10 @@ export default function Terms() {
           <ScrollArea className="h-[600px] pr-4">
             <div className="space-y-12">
               {[
-                { title: '1. User Eligibility', content: 'Candidates must be registered with a valid email and unique examination number. Unauthorized access to the examination portal is strictly prohibited and subject to legal action.' },
+                { title: '1. User Eligibility', content: 'Candidates must be registered with a valid phone number and unique matriculation number. Unauthorized access to the examination portal is strictly prohibited and subject to legal action.' },
                 { title: '2. Code of Conduct', content: 'During examinations, candidates must adhere to cbt exam regulations. Use of external aids, unauthorized software, or attempts to bypass security protocols will result in immediate disqualification.' },
-                { title: '3. Identity Verification', content: 'VIVI CBT utilizes biometric and live-capture verification. By using this service, you consent to identity checks throughout the examination session.' },
-                { title: '4. Data Transmission', content: 'Session progress is synchronized in real-time. In the event of network failure, locally cached data will be recovered upon reconnection. VIVI Systems is not responsible for hardware failure at the candidate terminal.' },
+                { title: '3. Identity Verification', content: 'Kesia Nursing CBT utilizes biometric and live-capture verification. By using this service, you consent to identity checks throughout the examination session.' },
+                { title: '4. Data Transmission', content: 'Session progress is synchronized in real-time. In the event of network failure, locally cached data will be recovered upon reconnection. Kesia Systems is not responsible for hardware failure at the candidate terminal.' },
                 { title: '5. Result Policy', content: 'Examination results are subject to administrative audit. The institution reserves the right to withhold or nullify results if security violations are detected post-session.' }
               ].map((section, i) => (
                 <div key={i} className="space-y-4">
@@ -55,7 +55,7 @@ export default function Terms() {
       </main>
 
       <footer className="py-20 text-center border-t border-primary/5 ">
-        <p className="text-[12px] font-white ">&copy; 2026 VIVI CBT SYSTEMS • LEGAL DIVISION</p>
+        <p className="text-[12px] font-white ">&copy; 2026 KESIA COLLEGE OF NURSING SCIENCES • LEGAL DIVISION</p>
       </footer>
     </div>
   );

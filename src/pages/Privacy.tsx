@@ -15,7 +15,7 @@ export default function Privacy() {
       <header className="h-20 bg-white/80 backdrop-blur-md border-b border-primary/5 px-8 flex justify-between items-center sticky top-0 z-50">
         <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-primary/20">V</div>
-          <span className="font-black text-xl tracking-tighter text-primary">VIVI CBT</span>
+          <span className="font-black text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
         </div>
         <Button variant="ghost" onClick={() => navigate('/')} className="text-primary/40 hover:text-primary gap-2 font-black text-[10px] tracking-widest uppercase">
           <ArrowLeft className="w-4 h-4" /> Back to Home
@@ -41,7 +41,7 @@ export default function Privacy() {
                 <Lock className="w-6 h-6 text-primary shrink-0" />
                 <div>
                    <h3 className="font-black text-sm text-primary  mb-2">We value your privacy</h3>
-                   <p className="text-sm text-slate-600 font-sm leading-relaxed">VIVI CBT uses advanced encryption to protect your biometric data and examination records. We never share your personal information with third parties without institutional consent.</p>
+                   <p className="text-sm text-slate-600 font-sm leading-relaxed">Kesia Nursing CBT uses advanced encryption to protect your biometric data and examination records. We never share your personal information with third parties without institutional consent.</p>
                 </div>
               </div>
 
@@ -63,7 +63,7 @@ export default function Privacy() {
       </main>
 
       <footer className="py-20 text-center border-t border-primary/500 ">
-        <p className="text-[10px] font-green tracking-[0.3em]">&copy; 2026 VIVI CBT SYSTEMS • PRIVACY DIVISION</p>
+        <p className="text-[10px] font-green tracking-[0.3em]">&copy; 2026 KESIA COLLEGE OF NURSING SCIENCES • PRIVACY DIVISION</p>
       </footer>
     </div>
   );

@@ -14,7 +14,7 @@ export default function About() {
       <header className="h-20 bg-white/80 backdrop-blur-md border-b border-primary/5 px-8 flex justify-between items-center sticky top-0 z-50">
         <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-primary/20">V</div>
-          <span className="font-black text-xl tracking-tighter text-primary">VIVI CBT</span>
+          <span className="font-black text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
         </div>
         <Button variant="ghost" onClick={() => navigate('/')} className="text-primary/900 hover:text-primary/900 gap-2 font-black text-[8px] tracking-widest ">
           <ArrowLeft className="w-4 h-4" /> Back to Home
@@ -25,13 +25,13 @@ export default function About() {
         <section className="text-center space-y-6">
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-2 px-6 py-2 rounded-full border-2 border-primary/10 bg-white shadow-md">
             <GraduationCap className="w-4 h-4 text-primary" />
-            <span className="text-[9px] font-black tracking-[0.3em] text-primary">About VIVI Systems</span>
+            <span className="text-[9px] font-black tracking-[0.3em] text-primary">About Kesia Systems</span>
           </motion.div>
           <motion.h6 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-2xl md:text-2xl font-black text-primary tracking-tighter leading-none">
             Empowering the Future <br/> of Examination.
           </motion.h6>
           <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-sm text-primary font-medium max-w-2xl mx-auto leading-relaxed">
-            VIVI CBT is a high-fidelity examination portal engineered for integrity, security, and scalability. We provide academic institutions with the tools they need to conduct fair and seamless digital assessments.
+            Kesia Nursing CBT is a high-fidelity examination portal engineered for integrity, security, and scalability. We provide academic institutions with the tools they need to conduct fair and seamless digital assessments.
           </motion.p>
         </section>
 
@@ -61,7 +61,7 @@ export default function About() {
       </main>
 
       <footer className="py-20 text-center border-t border-primary/5 opacity-40">
-        <p className="text-[10px] font-black tracking-[0.3em]">&copy; 2026 VIVI CBT SYSTEMS • ACADEMIC EXCELLENCE</p>
+        <p className="text-[10px] font-black tracking-[0.3em]">&copy; 2026 KESIA COLLEGE OF NURSING SCIENCES • ACADEMIC EXCELLENCE</p>
       </footer>
     </div>
   );

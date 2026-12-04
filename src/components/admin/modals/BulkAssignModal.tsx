@@ -56,7 +56,7 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
       return `${year}${r}`;
     };
 
-    setLocalCandidates(prev => prev.map(c => ({ ...c, examNumber: gen() })));
+    setLocalCandidates(prev => prev.map(c => ({ ...c, matricNumber: gen() })));
     toast.info("Secure alphanumeric IDs regenerated for all candidates.");
   };
 
@@ -198,7 +198,7 @@ export const BulkAssignModal: React.FC<BulkAssignModalProps> = ({
                                       </div>
                                       <div className="min-w-0">
                                          <p className="font-black text-sm text-slate-800 uppercase truncate max-w-[150px] leading-tight mb-1">{c.fullName}</p>
-                                         <p className="text-[10px] font-bold text-slate-400 tracking-widest uppercase truncate">{c.examNumber}</p>
+                                         <p className="text-[10px] font-bold text-slate-400 tracking-widest uppercase truncate">{c.matricNumber}</p>
                                       </div>
                                    </div>
                                 </td>

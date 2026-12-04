@@ -1,8 +1,8 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.vivicbt.app',
-  appName: 'VIVI CBT',
+  appId: 'com.kesia.college.nursing.cbt',
+  appName: 'Kesia Nursing CBT',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

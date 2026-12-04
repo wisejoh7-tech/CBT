@@ -10,7 +10,7 @@ import { getApiUrl, safeJsonResponse, getFriendlyErrorMessage, apiFetch } from '
 interface StudentCardPaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  examNumber: string;
+  matricNumber: string;
   fullName: string;
   amount: number;
   onPaymentSuccess: () => void;
@@ -19,7 +19,7 @@ interface StudentCardPaymentModalProps {
 export function StudentCardPaymentModal({
   isOpen,
   onClose,
-  examNumber,
+  matricNumber,
   fullName,
   amount,
   onPaymentSuccess,
@@ -71,11 +71,11 @@ export function StudentCardPaymentModal({
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          examNumber,
+          matricNumber,
           cardHolderName: cardHolder,
           lastFourDigits: lastFour,
           amount,
-          idempotencyKey: `KEY-${examNumber}-${Date.now()}`
+          idempotencyKey: `KEY-${matricNumber}-${Date.now()}`
         })
       });
 
@@ -119,7 +119,7 @@ export function StudentCardPaymentModal({
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-xs text-left space-y-2 font-mono">
               <div className="flex justify-between">
                 <span className="text-slate-400">Exam No:</span>
-                <span className="font-bold text-slate-900">{examNumber}</span>
+                <span className="font-bold text-slate-900">{matricNumber}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-400">Reference:</span>

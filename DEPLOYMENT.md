@@ -1,4 +1,4 @@
-# Deployment Guide - VIVI CBT Portal
+# Deployment Guide - Kesia Nursing CBT Portal
 
 ## Environment Variables Reference
 
@@ -12,11 +12,11 @@
 | `JWT_SECRET` | Yes | - | Secret string used for signing and verifying JWT tokens |
 | `CORS_ORIGIN` | Recommended | - | Allowed frontend origin URL (e.g., `https://my-exam.onrender.com`) |
 | `ALLOWED_ORIGINS` | Optional | - | Comma-separated list of additional allowed origins |
-| `INITIAL_ADMIN_EMAIL` | Optional | `admin@vivicbt.com` | Email or username for seeded super admin account (aliases: `ADMIN_EMAIL`, `INITIAL_ADMIN_USERNAME`, `ADMIN_USERNAME`) |
+| `INITIAL_ADMIN_EMAIL` | Optional | `admin@kesianursingcbt.com` | Email or username for seeded super admin account (aliases: `ADMIN_EMAIL`, `INITIAL_ADMIN_USERNAME`, `ADMIN_USERNAME`) |
 | `INITIAL_ADMIN_PASSWORD` | Optional | `admin123` | Password for seeded super admin account (aliases: `ADMIN_PASSWORD`) |
 | `INITIAL_ADMIN_NAME` | Optional | `System Master` | Display name for seeded super admin account (aliases: `ADMIN_NAME`, `INITIAL_ADMIN_DISPLAY_NAME`, `ADMIN_DISPLAY_NAME`) |
 | `RESEND_API_KEY` | Optional | - | Resend API key (e.g., `re_123456789`) |
-| `RESEND_FROM_EMAIL` | Optional | - | Resend sender address (e.g., `VIVI CBT Support <onboarding@resend.dev>`) |
+| `RESEND_FROM_EMAIL` | Optional | - | Resend sender address (e.g., `Kesia Nursing CBT Support <onboarding@resend.dev>`) |
 | `MAIL_HOST` | Optional | - | SMTP server hostname (e.g., `smtp.resend.com` or `smtp.gmail.com`) |
 | `MAIL_PORT` | Optional | `587` | SMTP server port (`587` for TLS/STARTTLS, `465` for SSL) |
 | `MAIL_USER` | Optional | - | SMTP user/email account (`resend` when using Resend SMTP) |
@@ -38,7 +38,7 @@ DATABASE_URL=postgresql://username:password@dpg-xxxxxxxxxxxx-a/cbt_db
 JWT_SECRET=a_secure_jwt_secret_key_string
 CORS_ORIGIN=https://my-exam.onrender.com
 RESEND_API_KEY=re_123456789
-RESEND_FROM_EMAIL=VIVI CBT Support <onboarding@resend.dev>
+RESEND_FROM_EMAIL=Kesia Nursing CBT Support <onboarding@resend.dev>
 MAIL_HOST=smtp.resend.com
 MAIL_PORT=587
 MAIL_USER=resend

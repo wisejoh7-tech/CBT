@@ -64,7 +64,7 @@ export default function ResetPassword() {
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => navigate('/')}>
             <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-primary/20">V</div>
-            <span className="font-black text-xl tracking-tighter text-primary">VIVI CBT</span>
+            <span className="font-black text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
           </div>
           <div className="h-8 w-[1px] bg-primary/10 hidden md:block" />
           <div className="hidden md:flex items-center gap-2 text-primary/40">
@@ -72,7 +72,7 @@ export default function ResetPassword() {
               <Monitor className="w-6 h-6" />
               <User className="w-3 h-3 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
             </div>
-            <span className="text-[8px] font-black tracking-[0.2em] leading-none text-left">VIVI Standard<br/>Examination Portal</span>
+            <span className="text-[8px] font-black tracking-[0.2em] leading-none text-left">Kesia Nursing<br/>Examination Portal</span>
           </div>
         </div>
         <div className="hidden md:flex items-center gap-8">
@@ -162,7 +162,7 @@ export default function ResetPassword() {
             </button>
           ))}
         </div>
-        <p className="text-[10px] font-bold text-primary/20 tracking-widest">&copy; {new Date().getFullYear()} VIVI CBT Systems. Secure Recovery Terminal.</p>
+        <p className="text-[10px] font-bold text-primary/20 tracking-widest">&copy; {new Date().getFullYear()} Kesia College of Nursing Sciences. Secure Recovery Terminal.</p>
       </footer>
     </div>
   );

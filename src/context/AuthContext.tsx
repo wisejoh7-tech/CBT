@@ -10,7 +10,7 @@ interface AuthContextType {
   loading: boolean;
   signInWithEmail: (email: string, pass: string) => Promise<void>;
   signUpWithEmail: (email: string, pass: string, name: string, role: 'admin' | 'reg_admin' | 'super_admin') => Promise<void>;
-  loginWithExamNumber: (examNumber: string, pass?: string) => Promise<void>;
+  loginWithMatricNumber: (matricNumber: string, pass?: string) => Promise<void>;
   loginCandidateWithEmail: (email: string, pass: string) => Promise<UserProfile>;
   devAdminLogin: () => Promise<void>;
   logOut: () => Promise<void>;
@@ -36,7 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const standardizedProfile = {
               ...parsedProfile,
               displayName: parsedProfile?.displayName || parsedProfile?.fullName,
-              uid: parsedProfile?.uid || parsedProfile?.id || parsedProfile?.examNumber
+              uid: parsedProfile?.uid || parsedProfile?.id || parsedProfile?.matricNumber
             };
             setProfile(standardizedProfile);
             setUser({ uid: standardizedProfile.uid });
@@ -108,28 +108,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const loginWithExamNumber = async (examNumber: string, pass?: string) => {
+  const loginWithMatricNumber = async (matricNumber: string, pass?: string) => {
     setLoading(true);
     try {
       const res = await apiFetch(getApiUrl('/auth/candidate-login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ examNumber, password: pass }),
+        body: JSON.stringify({ matricNumber, password: pass }),
       });
       
       const data = await safeJsonResponse(res);
 
       const profileObj = data?.profile || data?.user;
       if (!data || !profileObj) {
-        throw new Error("User not found or invalid examination number provided. Contact staff or admin for account registration.");
+        throw new Error("User not found or invalid matriculation number provided. Contact staff or admin for account registration.");
       }
 
       const profileData: UserProfile = {
         ...profileObj,
-        uid: profileObj?.examNumber || profileObj?.id,
+        uid: profileObj?.matricNumber || profileObj?.id,
         displayName: profileObj?.fullName || profileObj?.displayName,
         role: 'student',
-        loginMethod: 'examNumber'
+        loginMethod: 'matricNumber'
       };
 
       localStorage.setItem('token', data.token);
@@ -177,7 +177,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const profileData: UserProfile = {
         ...profileObj,
-        uid: profileObj?.examNumber || profileObj?.id,
+        uid: profileObj?.matricNumber || profileObj?.id,
         displayName: profileObj?.fullName || profileObj?.displayName,
         role: profileObj?.role || 'student',
         loginMethod: 'email'
@@ -209,13 +209,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const devAdminLogin = async () => {
     // In dev, we can just log in with the default seeded admin
-    await signInWithEmail("admin@vivicbt.com", "admin123");
+    await signInWithEmail("admin@kesianursingcbt.com", "admin123");
   };
 
   return (
     <AuthContext.Provider value={{
       user, profile, candidate, loading,
-      signInWithEmail, signUpWithEmail, loginWithExamNumber,
+      signInWithEmail, signUpWithEmail, loginWithMatricNumber,
       loginCandidateWithEmail, devAdminLogin, logOut
     }}>
       {children}

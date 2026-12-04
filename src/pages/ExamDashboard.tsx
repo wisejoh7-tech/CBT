@@ -45,9 +45,9 @@ export default function ExamDashboard() {
 
   // Robust field mapping for profile display
   const displayName = profile?.displayName || profile?.fullName || "Candidate";
-  const examNumber = profile?.examNumber || profile?.uid || "N/A";
+  const matricNumber = profile?.matricNumber || profile?.uid || "N/A";
   const faceUrl = profile?.faceUrl || null;
-  const hasWaecResult = !!(profile?.waecResultUrl);
+  const hasAdmissionDocument = !!(profile?.admissionDocumentUrl);
 
   const getHeaders = useCallback(() => ({
     'Authorization': `Bearer ${localStorage.getItem('token')}`
@@ -95,7 +95,7 @@ export default function ExamDashboard() {
     if (socket) {
       socket.on('exam-state-updated', (data) => {
         // Handle real-time updates if needed
-        if (data.userId === (profile.examNumber || user.uid)) {
+        if (data.userId === (profile.matricNumber || user.uid)) {
            // Refresh data
            fetchData();
         }
@@ -129,7 +129,7 @@ export default function ExamDashboard() {
         <div className="flex items-center gap-3">
            <div className="text-right hidden sm:block">
               <p className="text-[8px] font-black text-white/40 leading-none">CANDIDATE ID</p>
-              <p className="text-xs font-black text-white">{profile?.examNumber}</p>
+              <p className="text-xs font-black text-white">{profile?.matricNumber}</p>
            </div>
            <Button variant="ghost" size="icon" className="h-8 w-8 text-white/40 hover:text-white" onClick={() => { logOut?.(); navigate('/'); }}><LogOut className="w-3.5 h-3.5" /></Button>
         </div>
@@ -143,7 +143,7 @@ export default function ExamDashboard() {
         >
           <div className="mb-8 space-y-2">
              <h2 className="text-4xl md:text-5xl font-black tracking-tighter text-white leading-none">READY TO<br/><span className="text-primary">BEGIN?</span></h2>
-             <p className="text-white/40 font-bold tracking-[0.2em] text-[9px]">VIVI Standard Examination Protocol v2.0</p>
+             <p className="text-white/40 font-bold tracking-[0.2em] text-[9px]">Kesia Nursing Examination Protocol v2.0</p>
           </div>
 
           <Card className="p-8 rounded-3xl border-2 border-white/10 bg-white/5 backdrop-blur-2xl shadow-2xl relative overflow-hidden">

@@ -117,11 +117,11 @@ export default function CandidateDashboard() {
         setShowPaymentModal(true);
         return;
       }
-      window.open(`/exam-slip/${dashboardData?.examNumber}`, '_blank');
+      window.open(`/exam-slip/${dashboardData?.matricNumber}`, '_blank');
     } else {
       const url = attemptId
-        ? `/result-slip/${dashboardData?.examNumber}?attemptId=${attemptId}`
-        : `/result-slip/${dashboardData?.examNumber}`;
+        ? `/result-slip/${dashboardData?.matricNumber}?attemptId=${attemptId}`
+        : `/result-slip/${dashboardData?.matricNumber}`;
       window.open(url, '_blank');
     }
   };
@@ -140,7 +140,7 @@ export default function CandidateDashboard() {
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(20);
       doc.setFont('helvetica', 'bold');
-      doc.text('VIVI CBT OFFICIAL RESULT SLIP', 105, 20, { align: 'center' });
+      doc.text('Kesia Nursing CBT OFFICIAL RESULT SLIP', 105, 20, { align: 'center' });
       doc.setFontSize(10);
       doc.text('UNIFIED EXAMINATION STANDARDS', 105, 28, { align: 'center' });
 
@@ -153,7 +153,7 @@ export default function CandidateDashboard() {
       doc.setFontSize(10);
       doc.setFont('helvetica', 'normal');
       doc.text(`Full Name: ${dashboardData.fullName || 'N/A'}`, 14, 56);
-      doc.text(`Exam Number: ${dashboardData.examNumber || 'N/A'}`, 14, 63);
+      doc.text(`Matriculation Number: ${dashboardData.matricNumber || 'N/A'}`, 14, 63);
       doc.text(`State / LGA: ${dashboardData.stateOfOrigin || 'N/A'} - ${dashboardData.lga || 'N/A'}`, 14, 70);
       doc.text(`Institution: ${dashboardData.schoolAttended || 'N/A'}`, 14, 77);
 
@@ -191,10 +191,10 @@ export default function CandidateDashboard() {
       doc.setFontSize(9);
       doc.setFont('helvetica', 'italic');
       doc.setTextColor(100, 116, 139);
-      doc.text('This is an official computer-generated result slip issued by VIVI CBT Systems.', 14, finalY + 15);
+      doc.text('This is an official computer-generated result slip issued by Kesia College of Nursing Sciences.', 14, finalY + 15);
       doc.text(`Downloaded on: ${new Date().toLocaleString()}`, 14, finalY + 22);
 
-      doc.save(`Result_${dashboardData.examNumber || 'Slip'}.pdf`);
+      doc.save(`Result_${dashboardData.matricNumber || 'Slip'}.pdf`);
       toast.success("Result PDF downloaded successfully!");
     } catch (err) {
       console.error("PDF generation error:", err);
@@ -413,7 +413,7 @@ export default function CandidateDashboard() {
                           <div className="min-w-0 flex-1">
                             <h2 className="text-2xl sm:text-3xl font-black tracking-tighter text-slate-900 leading-none mb-2 truncate">{dashboardData?.fullName}</h2>
                             <div className="flex flex-wrap justify-center xs:justify-start gap-2">
-                              <Badge className="bg-primary text-white border-none px-2 sm:px-3 py-0.5 sm:py-1 font-black text-[9px] sm:text-[10px] tracking-wider shrink-0">NO: {dashboardData?.examNumber}</Badge>
+                              <Badge className="bg-primary text-white border-none px-2 sm:px-3 py-0.5 sm:py-1 font-black text-[9px] sm:text-[10px] tracking-wider shrink-0">NO: {dashboardData?.matricNumber}</Badge>
                               <Badge variant="outline" className="border-primary/10 text-primary/40 px-2 sm:px-3 py-0.5 sm:py-1 font-black text-[9px] sm:text-[10px] tracking-wider truncate">
                                 {dashboardData?.stateOfOrigin || "N/A"} • {dashboardData?.lga || "LGA"}
                               </Badge>
@@ -444,8 +444,8 @@ export default function CandidateDashboard() {
                                       <td className="p-3 sm:p-3.5 font-black text-slate-900">{dashboardData?.fullName || 'N/A'}</td>
                                    </tr>
                                    <tr>
-                                      <td className="p-3 sm:p-3.5 font-bold text-slate-500 bg-slate-50/40 border-r border-slate-100">Registration Number</td>
-                                      <td className="p-3 sm:p-3.5 font-bold text-primary font-mono">{dashboardData?.examNumber || 'N/A'}</td>
+                                      <td className="p-3 sm:p-3.5 font-bold text-slate-500 bg-slate-50/40 border-r border-slate-100">Matriculation Number</td>
+                                      <td className="p-3 sm:p-3.5 font-bold text-primary font-mono">{dashboardData?.matricNumber || 'N/A'}</td>
                                    </tr>
                                    <tr>
                                       <td className="p-3 sm:p-3.5 font-bold text-slate-500 bg-slate-50/40 border-r border-slate-100">State & LGA</td>
@@ -599,14 +599,14 @@ export default function CandidateDashboard() {
       </main>
 
       <footer className="py-8 sm:py-12 text-center bg-white border-t border-primary/5">
-        <p className="text-[8px] sm:text-[10px] font-bold text-primary/10 tracking-[0.3em] uppercase px-4">&copy; {new Date().getFullYear()} VIVI CBT SYSTEMS • Secure Registration Portal</p>
+        <p className="text-[8px] sm:text-[10px] font-bold text-primary/10 tracking-[0.3em] uppercase px-4">&copy; {new Date().getFullYear()} KESIA COLLEGE OF NURSING SCIENCES • Secure Registration Portal</p>
       </footer>
 
       {/* STUDENT CARD PAYMENT MODAL */}
       <StudentCardPaymentModal
         isOpen={showPaymentModal}
         onClose={() => setShowPaymentModal(false)}
-        examNumber={dashboardData?.examNumber || ''}
+        matricNumber={dashboardData?.matricNumber || ''}
         fullName={dashboardData?.fullName || ''}
         amount={Number(dashboardData?.feeAmount || 5000.00)}
         onPaymentSuccess={() => {

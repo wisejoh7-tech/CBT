@@ -6,8 +6,8 @@ export interface UserProfile {
   fullName?: string;
   photoURL?: string;
   faceUrl?: string;
-  waecResultUrl?: string;
-  examNumber?: string;
+  admissionDocumentUrl?: string;
+  matricNumber?: string;
   dateOfBirth?: string;
   role: 'student' | 'super_admin' | 'reg_admin' | 'admin';
   loginMethod?: string;
@@ -22,7 +22,7 @@ export interface UserProfile {
 
 export interface Candidate {
   id: string;
-  examNumber: string;
+  matricNumber: string;
   fullName: string;
   email?: string;
   phoneNumber?: string;
@@ -35,7 +35,7 @@ export interface Candidate {
   thumbprinted: boolean;
   thumbprintData?: string;
   faceUrl?: string;
-  waecResultUrl?: string;
+  admissionDocumentUrl?: string;
   subjectCombination: string[];
   registrationDate: string;
   createdAt: string;

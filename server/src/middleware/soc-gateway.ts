@@ -47,7 +47,7 @@ export const socGateway = async (req: Request, res: Response, next: NextFunction
 
     if (shouldBlockBody || shouldBlockQuery || shouldBlockParams) {
       return res.status(403).json({
-        error: "Security violation detected. Request blocked by VIVI SOC Gateway.",
+        error: "Security violation detected. Request blocked by Kesia SOC Gateway.",
         reference: Date.now().toString(36)
       });
     }

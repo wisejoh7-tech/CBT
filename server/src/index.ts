@@ -182,7 +182,7 @@ app.get("/", (req, res, next) => {
   if (fs.existsSync(indexPath)) {
     return res.sendFile(indexPath);
   }
-  res.send("VIVI CBT API - ONLINE");
+  res.send("Kesia Nursing CBT API - ONLINE");
 });
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));

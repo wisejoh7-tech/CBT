@@ -57,7 +57,7 @@ export const ProctoringSecurity: React.FC<ProctoringSecurityProps> = ({
           <ScrollArea className="flex-1 pr-2">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-12">
               {activeAttempts.map(s => {
-                const candidate = candidates.find(c => c.examNumber === s.userId);
+                const candidate = candidates.find(c => c.matricNumber === s.userId);
                 const isWarning = (s.trustScore || 100) < 70;
 
                 return (
@@ -118,7 +118,7 @@ export const ProctoringSecurity: React.FC<ProctoringSecurityProps> = ({
             <>
               <div className="bg-slate-50 p-4 border-b border-primary/5">
                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mb-0.5">Engaged with</p>
-                 <p className="font-black text-[11px] text-primary uppercase truncate">{candidates.find(c => c.examNumber === activeChatId)?.fullName}</p>
+                 <p className="font-black text-[11px] text-primary uppercase truncate">{candidates.find(c => c.matricNumber === activeChatId)?.fullName}</p>
               </div>
 
               <ScrollArea className="flex-1 p-5 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-opacity-5">

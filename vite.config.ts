@@ -19,8 +19,8 @@ export default defineConfig(({ mode }) => {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
         manifest: {
-          name: 'VIVI CBT Simulator',
-          short_name: 'VIVI CBT',
+          name: 'Kesia College of Nursing Sciences CBT',
+          short_name: 'Kesia Nursing CBT',
           description: 'A production-ready Computer Based Testing (CBT) environment',
           theme_color: '#0EA5E9',
           icons: [

@@ -28,7 +28,7 @@ export function getAdminEmail(): string {
     process.env.ADMIN_EMAIL ||
     process.env.INITIAL_ADMIN_USERNAME ||
     process.env.ADMIN_USERNAME ||
-    "admin@vivicbt.com";
+    "admin@kesianursingcbt.com";
   return cleanEnvVal(envVal).toLowerCase();
 }
 
@@ -69,11 +69,11 @@ export async function ensureDefaultAdmin(): Promise<User | null> {
     if (!defaultAdmin) {
       // Check if an existing admin account with legacy email exists
       let legacyAdmin = await userRepository.createQueryBuilder("u")
-        .where("LOWER(u.email) = LOWER(:email)", { email: "admin@vivicbt.com" })
+        .where("LOWER(u.email) = LOWER(:email)", { email: "admin@kesianursingcbt.com" })
         .addSelect("u.password")
         .getOne();
 
-      if (legacyAdmin && adminEmail !== "admin@vivicbt.com") {
+      if (legacyAdmin && adminEmail !== "admin@kesianursingcbt.com") {
         legacyAdmin.email = adminEmail;
         legacyAdmin.password = await bcrypt.hash(adminPassword, 10);
         legacyAdmin.displayName = adminName;
@@ -180,12 +180,12 @@ router.post("/candidate/send-token", async (req, res) => {
 
     const mailSent = await sendEmailSafely({
       to: email,
-      subject: "🔒 Verification Token for VIVI CBT Registration",
-      text: `Your VIVI CBT registration token is: ${token}. Valid for 10 minutes.`,
+      subject: "🔒 Verification Token for Kesia Nursing CBT Registration",
+      text: `Your Kesia Nursing CBT registration token is: ${token}. Valid for 10 minutes.`,
       html: `
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
         <div style="background-color: #0EA5E9; padding: 30px; text-align: center;">
-          <h1 style="color: white; margin: 0; font-size: 24px; letter-spacing: -0.5px;">VIVI CBT PORTAL</h1>
+          <h1 style="color: white; margin: 0; font-size: 24px; letter-spacing: -0.5px;">Kesia Nursing CBT PORTAL</h1>
         </div>
         <div style="padding: 40px; background-color: white;">
           <h2 style="color: #1e293b; margin-top: 0;">Registration Verification</h2>
@@ -199,7 +199,7 @@ router.post("/candidate/send-token", async (req, res) => {
           <p style="color: #94a3b8; font-size: 12px;">If you did not request this token, please ignore this email or check your Spam/Junk folder.</p>
         </div>
         <div style="background-color: #f1f5f9; padding: 20px; text-align: center; border-top: 1px solid #e2e8f0;">
-          <p style="color: #94a3b8; font-size: 10px; margin: 0; text-transform: uppercase; letter-spacing: 1px;">&copy; 2026 VIVI CBT SYSTEMS • EXAMINATION</p>
+          <p style="color: #94a3b8; font-size: 10px; margin: 0; text-transform: uppercase; letter-spacing: 1px;">&copy; 2026 KESIA COLLEGE OF NURSING SCIENCES • EXAMINATION</p>
         </div>
       </div>
     `,
@@ -220,21 +220,22 @@ router.post("/candidate/send-token", async (req, res) => {
 // Candidate Final Registration
 router.post("/candidate/register", async (req, res) => {
   const registerSchema = z.object({
-    email: z.string().email("Invalid email address"),
-    token: z.string().min(1, "Token is required"),
+    matricNumber: z.string().trim().min(3, "Matriculation number is required").optional().or(z.literal("")),
+    email: z.string().email("Invalid email address").optional().or(z.literal("")),
+    token: z.string().optional().or(z.literal("")),
     fullName: z.string().min(3, "Full name must be at least 3 characters"),
-    subjectCombination: z.array(z.string()).min(1, "At least one subject is required"),
+    subjectCombination: z.array(z.string()).min(1, "At least one nursing course is required"),
     dateOfBirth: z.string().optional().or(z.literal("")),
     password: z.string().min(6, "Password must be at least 6 characters").optional().or(z.literal("")),
-    phoneNumber: z.string().optional().or(z.literal("")),
+    phoneNumber: z.string().trim().min(7, "Phone number is required"),
     stateOfOrigin: z.string().optional().or(z.literal("")),
     lga: z.string().optional().or(z.literal("")),
-    country: z.string().optional().or(z.literal("")),
+    country: z.string().optional().or(z.literal("Nigeria")),
     city: z.string().optional().or(z.literal("")),
-    schoolAttended: z.string().optional().or(z.literal("")),
+    schoolAttended: z.string().optional().or(z.literal("Kesia College of Nursing Sciences")),
     address: z.string().optional().or(z.literal("")),
     faceUrl: z.string().optional().or(z.literal("")),
-    waecResultUrl: z.string().optional().or(z.literal("")),
+    admissionDocumentUrl: z.string().optional().or(z.literal("")),
   });
 
   const validation = registerSchema.safeParse(req.body);
@@ -245,9 +246,11 @@ router.post("/candidate/register", async (req, res) => {
     });
   }
 
-  const { email, token, fullName, subjectCombination, dateOfBirth, password, phoneNumber, stateOfOrigin, lga, country, city, schoolAttended, address, faceUrl, waecResultUrl } = validation.data;
-  const cleanEmail = email.trim().toLowerCase();
-  const cleanPhone = phoneNumber?.trim() ? phoneNumber.trim() : undefined;
+  const { matricNumber: requestedMatricNumber, email, token, fullName, subjectCombination, dateOfBirth, password, phoneNumber, stateOfOrigin, lga, country, city, schoolAttended, address, faceUrl, admissionDocumentUrl } = validation.data;
+  const isAdminCreated = token === 'ADMIN_OVERRIDE';
+  const cleanPhone = phoneNumber.trim();
+  const cleanRequestedMatric = requestedMatricNumber?.trim().toUpperCase() || "";
+  const cleanEmail = (email?.trim() || `${cleanRequestedMatric || `student-${Date.now()}`}@student.kesia.local`).toLowerCase();
 
   try {
     const candidateRepository = AppDataSource.getRepository(Candidate);
@@ -258,22 +261,25 @@ router.post("/candidate/register", async (req, res) => {
       .getOne();
     if (existingEmail) return res.status(400).json({ message: "Email already registered" });
 
-    const savedToken = await redisClient.get(`reg_token:${cleanEmail}`);
-    const isOverride = token === 'ADMIN_OVERRIDE';
-    if (!isOverride && (!savedToken || savedToken !== token)) {
+    if (!isAdminCreated && !cleanRequestedMatric) {
+      return res.status(400).json({ message: "Matriculation number is required" });
+    }
+
+    const savedToken = email ? await redisClient.get(`reg_token:${cleanEmail}`) : null;
+    if (email && !isAdminCreated && savedToken && token && savedToken !== token) {
       return res.status(400).json({ message: "Invalid or expired token" });
     }
 
-    // Check if phone number already exists if provided
+    // Check if phone number already exists
     if (cleanPhone) {
       const existingPhone = await candidateRepository.findOneBy({ phoneNumber: cleanPhone });
       if (existingPhone) return res.status(400).json({ message: "Phone number already registered" });
     }
 
-    // Generate robust alphanumeric exam number (e.g., 2026Ab12Cd34Ef)
+    // Generate robust alphanumeric matriculation number (e.g., 2026Ab12Cd34Ef)
     const year = new Date().getFullYear();
     const chars = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    const generateExamNumber = () => {
+    const generateMatricNumber = () => {
       let res = "";
       for (let i = 0; i < 10; i++) {
         res += chars.charAt(Math.floor(Math.random() * chars.length));
@@ -281,24 +287,15 @@ router.post("/candidate/register", async (req, res) => {
       return `${year}${res}`;
     };
 
-    let examNumber = generateExamNumber();
-    let isUnique = false;
-    let attempts = 0;
-    while (!isUnique && attempts < 10) {
-      const existing = await candidateRepository.findOneBy({ examNumber });
-      if (!existing) {
-        isUnique = true;
-      } else {
-        examNumber = generateExamNumber();
-        attempts++;
-      }
-    }
+    const matricNumber = cleanRequestedMatric || generateMatricNumber();
+    const existingMatric = await candidateRepository.findOneBy({ matricNumber });
+    if (existingMatric) return res.status(400).json({ message: "Matriculation number is already registered" });
 
     const hashedPassword = password ? await bcrypt.hash(password, 10) : undefined;
-    const pin = Math.floor(100000 + Math.random() * 900000).toString(); // Generate random 6-digit PIN
+    const pin = isAdminCreated ? Math.floor(100000 + Math.random() * 900000).toString() : undefined;
 
     const candidateData = {
-      examNumber,
+      matricNumber,
       fullName: fullName,
       email: cleanEmail,
       phoneNumber: cleanPhone,
@@ -309,7 +306,7 @@ router.post("/candidate/register", async (req, res) => {
       schoolAttended,
       address,
       faceUrl,
-      waecResultUrl,
+      admissionDocumentUrl,
       password: hashedPassword,
       subjectCombination,
       dateOfBirth,
@@ -318,14 +315,14 @@ router.post("/candidate/register", async (req, res) => {
     };
 
     const candidate = await candidateRepository.save(candidateRepository.create(candidateData) as Candidate);
-    await redisClient.del(`reg_token:${cleanEmail}`);
+    if (email) await redisClient.del(`reg_token:${cleanEmail}`);
 
     // Send Welcome Email
     try {
-      const downloadLink = `${req.protocol}://${req.get('host')}/auth/public/download-slip/${examNumber}`;
-      await sendEmailSafely({
+      const downloadLink = `${req.protocol}://${req.get('host')}/auth/public/download-slip/${matricNumber}`;
+      if (email) await sendEmailSafely({
         to: email,
-        subject: "🎉 Registration Successful - VIVI CBT 2026",
+        subject: "🎉 Registration Successful - Kesia Nursing CBT 2026",
         html: `
           <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
             <div style="background-color: #10b981; padding: 30px; text-align: center;">
@@ -333,11 +330,11 @@ router.post("/candidate/register", async (req, res) => {
             </div>
             <div style="padding: 40px; background-color: white;">
               <p style="color: #64748b; line-height: 1.6;">Dear <b>${fullName}</b>,</p>
-              <p style="color: #64748b; line-height: 1.6;">Congratulations! Your registration for the VIVI CBT 2026 examination has been successfully processed.</p>
+              <p style="color: #64748b; line-height: 1.6;">Congratulations! Your registration for the Kesia Nursing CBT 2026 examination has been successfully processed.</p>
 
               <div style="background-color: #f0fdf4; border-left: 4px solid #10b981; padding: 20px; margin: 30px 0;">
-                <p style="margin: 0; color: #065f46; font-size: 14px;">YOUR ASSIGNED EXAMINATION NUMBER:</p>
-                <p style="margin: 5px 0 0 0; color: #065f46; font-size: 28px; font-weight: 900; letter-spacing: 2px;">${examNumber}</p>
+                <p style="margin: 0; color: #065f46; font-size: 14px;">YOUR MATRICULATION NUMBER:</p>
+                <p style="margin: 5px 0 0 0; color: #065f46; font-size: 28px; font-weight: 900; letter-spacing: 2px;">${matricNumber}</p>
               </div>
 
               <div style="background-color: #f8fafc; padding: 20px; border-radius: 12px; margin-bottom: 30px;">
@@ -347,7 +344,7 @@ router.post("/candidate/register", async (req, res) => {
                 </ul>
               </div>
 
-              <p style="color: #64748b; line-height: 1.6;">Please keep your Exam Number safe. You will need it to access the examination terminal on your scheduled date.</p>
+              <p style="color: #64748b; line-height: 1.6;">Please keep your Matriculation Number safe. You will need it to access the examination terminal on your scheduled date.</p>
 
               <div style="text-align: center; margin-top: 30px;">
                 <a href="${downloadLink}" style="display: inline-block; background-color: #10b981; color: white; padding: 16px 32px; border-radius: 12px; text-decoration: none; font-weight: bold;">Download Examination Slip</a>
@@ -362,7 +359,7 @@ router.post("/candidate/register", async (req, res) => {
 
     res.status(201).json({
       message: "Registration successful",
-      candidate: { examNumber, fullName: candidate.fullName }
+      candidate: { matricNumber, fullName: candidate.fullName }
     });
   } catch (error: any) {
     logger.error("Registration critical failure:", error);
@@ -370,11 +367,11 @@ router.post("/candidate/register", async (req, res) => {
   }
 });
 
-// Candidate Login (Email or Exam Number / Password or PIN)
+// Candidate Login (Email or Matriculation Number / Password or PIN)
 router.post("/candidate/login-email", async (req, res) => {
   try {
     const loginSchema = z.object({
-      email: z.string().min(1, "Email or Examination Number is required"),
+      email: z.string().min(1, "Email or Matriculation Number is required"),
       password: z.string().min(1, "Password or PIN is required"),
     });
 
@@ -388,7 +385,7 @@ router.post("/candidate/login-email", async (req, res) => {
     const adminEmail = getAdminEmail();
     if (
       cleanIdentifier === "admin" ||
-      cleanIdentifier === "admin@vivicbt.com" ||
+      cleanIdentifier === "admin@kesianursingcbt.com" ||
       cleanIdentifier === "superadmin" ||
       cleanIdentifier === "administrator" ||
       cleanIdentifier === adminEmail
@@ -401,7 +398,7 @@ router.post("/candidate/login-email", async (req, res) => {
     const candidateRepository = AppDataSource.getRepository(Candidate);
 
     const candidate = await candidateRepository.createQueryBuilder("c")
-      .where("LOWER(TRIM(c.email)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(c.examNumber)) = LOWER(TRIM(:identifier))", { identifier: cleanIdentifier })
+      .where("LOWER(TRIM(c.email)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(c.matricNumber)) = LOWER(TRIM(:identifier))", { identifier: cleanIdentifier })
       .addSelect("c.password")
       .addSelect("c.pin")
       .getOne();
@@ -410,7 +407,7 @@ router.post("/candidate/login-email", async (req, res) => {
       // Fallback: Check staff/admin User repository if candidate account is not found
       const userRepository = AppDataSource.getRepository(User);
       let user = await userRepository.createQueryBuilder("u")
-        .where("LOWER(TRIM(u.email)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(u.displayName)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(u.examNumber)) = LOWER(TRIM(:identifier))", { identifier: cleanIdentifier })
+        .where("LOWER(TRIM(u.email)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(u.displayName)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(u.matricNumber)) = LOWER(TRIM(:identifier))", { identifier: cleanIdentifier })
         .addSelect("u.password")
         .getOne();
 
@@ -443,7 +440,7 @@ router.post("/candidate/login-email", async (req, res) => {
         return res.status(401).json({ message: "Invalid password or credentials provided." });
       }
 
-      return res.status(404).json({ message: "User account not found. Please check your email or examination number." });
+      return res.status(404).json({ message: "User account not found. Please check your email or matriculation number." });
     }
 
     let isMatch = false;
@@ -464,7 +461,7 @@ router.post("/candidate/login-email", async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: candidate.examNumber, role: "student", examNumber: candidate.examNumber },
+      { id: candidate.matricNumber, role: "student", matricNumber: candidate.matricNumber },
       config.JWT_SECRET,
       { expiresIn: "6h" }
     );
@@ -524,7 +521,7 @@ router.post("/login", async (req, res) => {
     const adminEmail = getAdminEmail();
     if (
       cleanEmail === "admin" ||
-      cleanEmail === "admin@vivicbt.com" ||
+      cleanEmail === "admin@kesianursingcbt.com" ||
       cleanEmail === "superadmin" ||
       cleanEmail === "administrator" ||
       cleanEmail === adminEmail
@@ -537,7 +534,7 @@ router.post("/login", async (req, res) => {
     const userRepository = AppDataSource.getRepository(User);
 
     let user = await userRepository.createQueryBuilder("u")
-      .where("LOWER(TRIM(u.email)) = LOWER(TRIM(:email)) OR LOWER(TRIM(u.displayName)) = LOWER(TRIM(:email)) OR LOWER(TRIM(u.examNumber)) = LOWER(TRIM(:email))", { email: cleanEmail })
+      .where("LOWER(TRIM(u.email)) = LOWER(TRIM(:email)) OR LOWER(TRIM(u.displayName)) = LOWER(TRIM(:email)) OR LOWER(TRIM(u.matricNumber)) = LOWER(TRIM(:email))", { email: cleanEmail })
       .addSelect("u.password")
       .getOne();
 
@@ -545,7 +542,7 @@ router.post("/login", async (req, res) => {
       // Fallback: Check Candidate repository if staff user account is not found
       const candidateRepository = AppDataSource.getRepository(Candidate);
       const candidate = await candidateRepository.createQueryBuilder("c")
-        .where("LOWER(c.email) = LOWER(:email) OR LOWER(c.examNumber) = LOWER(:email)", { email: cleanEmail })
+        .where("LOWER(c.email) = LOWER(:email) OR LOWER(c.matricNumber) = LOWER(:email)", { email: cleanEmail })
         .addSelect("c.password")
         .addSelect("c.pin")
         .getOne();
@@ -564,7 +561,7 @@ router.post("/login", async (req, res) => {
             return res.status(403).json({ message: "Registration is not active" });
           }
           const token = jwt.sign(
-            { id: candidate.examNumber, role: "student", examNumber: candidate.examNumber },
+            { id: candidate.matricNumber, role: "student", matricNumber: candidate.matricNumber },
             config.JWT_SECRET,
             { expiresIn: "6h" }
           );
@@ -573,7 +570,7 @@ router.post("/login", async (req, res) => {
             token,
             user: {
               ...candidateWithoutPassword,
-              id: candidate.examNumber,
+              id: candidate.matricNumber,
               role: "student",
               displayName: candidate.fullName,
             }
@@ -613,33 +610,33 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// Candidate Login (Exam Number or Email, optional Password or PIN)
+// Candidate Login (Matriculation Number or Email, optional Password or PIN)
 router.post("/candidate-login", async (req, res) => {
   try {
-    const { examNumber, password } = req.body;
-    if (!examNumber || typeof examNumber !== 'string' || !examNumber.trim()) {
-      return res.status(400).json({ message: "Invalid examination number provided" });
+    const { matricNumber, password } = req.body;
+    if (!matricNumber || typeof matricNumber !== 'string' || !matricNumber.trim()) {
+      return res.status(400).json({ message: "Invalid matriculation number provided" });
     }
 
-    let cleanExamNumber = examNumber.trim().toLowerCase();
+    let cleanMatricNumber = matricNumber.trim().toLowerCase();
     const adminEmail = getAdminEmail();
     if (
-      cleanExamNumber === "admin" ||
-      cleanExamNumber === "admin@vivicbt.com" ||
-      cleanExamNumber === "superadmin" ||
-      cleanExamNumber === "administrator" ||
-      cleanExamNumber === adminEmail
+      cleanMatricNumber === "admin" ||
+      cleanMatricNumber === "admin@kesianursingcbt.com" ||
+      cleanMatricNumber === "superadmin" ||
+      cleanMatricNumber === "administrator" ||
+      cleanMatricNumber === adminEmail
     ) {
-      cleanExamNumber = adminEmail;
+      cleanMatricNumber = adminEmail;
     }
 
     await ensureDefaultAdmin();
 
     const candidateRepository = AppDataSource.getRepository(Candidate);
 
-    // Case-insensitive search for exam number or email
+    // Case-insensitive search for matriculation number or email
     const candidate = await candidateRepository.createQueryBuilder("candidate")
-      .where("LOWER(TRIM(candidate.examNumber)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(candidate.email)) = LOWER(TRIM(:identifier))", { identifier: cleanExamNumber })
+      .where("LOWER(TRIM(candidate.matricNumber)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(candidate.email)) = LOWER(TRIM(:identifier))", { identifier: cleanMatricNumber })
       .addSelect("candidate.password")
       .addSelect("candidate.pin")
       .getOne();
@@ -648,7 +645,7 @@ router.post("/candidate-login", async (req, res) => {
       // Fallback: check User repository if candidate is staff/admin
       const userRepository = AppDataSource.getRepository(User);
       const user = await userRepository.createQueryBuilder("u")
-        .where("LOWER(TRIM(u.email)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(u.displayName)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(u.examNumber)) = LOWER(TRIM(:identifier))", { identifier: cleanExamNumber })
+        .where("LOWER(TRIM(u.email)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(u.displayName)) = LOWER(TRIM(:identifier)) OR LOWER(TRIM(u.matricNumber)) = LOWER(TRIM(:identifier))", { identifier: cleanMatricNumber })
         .addSelect("u.password")
         .getOne();
 
@@ -676,31 +673,25 @@ router.post("/candidate-login", async (req, res) => {
         return res.status(401).json({ message: "Invalid password or credentials provided." });
       }
 
-      return res.status(404).json({ message: "User account not found or examination number is incorrect. Contact staff or admin for registration." });
+      return res.status(404).json({ message: "User account not found or matriculation number is incorrect. Contact staff or admin for registration." });
     }
 
     if (candidate.status !== "active") {
       return res.status(403).json({ message: "Registration is not active" });
     }
 
-    if (candidate.password || candidate.pin) {
-      if (!password) {
-        return res.status(401).json({ message: "Password or PIN is required for this account." });
-      }
+    // Student access is intentionally keyed to the college-issued matriculation number.
+    // Password/PIN checks remain available for backwards-compatible callers that provide one,
+    // but the student portal itself does not require a password.
+    if (password && (candidate.password || candidate.pin)) {
       let isMatch = false;
-      if (candidate.password) {
-        isMatch = await bcrypt.compare(password, candidate.password);
-      }
-      if (!isMatch && candidate.pin && candidate.pin.trim() === password.trim()) {
-        isMatch = true;
-      }
-      if (!isMatch) {
-        return res.status(401).json({ message: "Invalid password or PIN provided." });
-      }
+      if (candidate.password) isMatch = await bcrypt.compare(password, candidate.password);
+      if (!isMatch && candidate.pin && candidate.pin.trim() === password.trim()) isMatch = true;
+      if (!isMatch) return res.status(401).json({ message: "Invalid password or PIN provided." });
     }
 
     const token = jwt.sign(
-      { id: candidate.examNumber, role: "student", examNumber: candidate.examNumber },
+      { id: candidate.matricNumber, role: "student", matricNumber: candidate.matricNumber },
       config.JWT_SECRET,
       { expiresIn: "6h" }
     );
@@ -709,8 +700,8 @@ router.post("/candidate-login", async (req, res) => {
       type: 'auth',
       severity: 'info',
       message: `Candidate ${candidate.fullName} logged in successfully`,
-      userId: candidate.examNumber,
-      metadata: { examNumber: candidate.examNumber }
+      userId: candidate.matricNumber,
+      metadata: { matricNumber: candidate.matricNumber }
     });
 
     const { password: _, ...candidateWithoutPassword } = candidate;
@@ -751,11 +742,11 @@ router.delete("/staff/:id", authenticateJWT, authorizeRoles("admin", "super_admi
 });
 
 // Public Slip Download (for Email Links)
-router.get("/public/download-slip/:examNumber", async (req, res) => {
-  const { examNumber } = req.params;
+router.get("/public/download-slip/:matricNumber", async (req, res) => {
+  const { matricNumber } = req.params;
   try {
     const candidate = await AppDataSource.getRepository(Candidate).createQueryBuilder("c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber })
       .getOne();
     if (!candidate) return res.status(404).send("Candidate not found");
 
@@ -782,7 +773,7 @@ router.get("/public/download-slip/:examNumber", async (req, res) => {
           <div class="slip">
             <div class="header">
               <div style="font-size: 40px; margin-bottom: 10px;">🎓</div>
-              <p class="title">VIVI CBT SYSTEMS - EXAMINATION SLIP</p>
+              <p class="title">KESIA COLLEGE OF NURSING SCIENCES - EXAMINATION SLIP</p>
               <p style="font-size: 12px; color: #666;">Official 2026 Examination Session</p>
             </div>
 
@@ -792,8 +783,8 @@ router.get("/public/download-slip/:examNumber", async (req, res) => {
                 <p class="value">${candidate.fullName}</p>
               </div>
               <div>
-                <p class="label">Examination Number</p>
-                <p class="value" style="color: #0EA5E9; font-size: 20px;">${candidate.examNumber}</p>
+                <p class="label">Matriculation Number</p>
+                <p class="value" style="color: #0EA5E9; font-size: 20px;">${candidate.matricNumber}</p>
               </div>
               <div>
                 <p class="label">State of Origin</p>
@@ -822,7 +813,7 @@ router.get("/public/download-slip/:examNumber", async (req, res) => {
 
             <div class="footer">
               <p>THIS SLIP MUST BE PRESENTED AT THE EXAMINATION VENUE. VALID ID MAY BE REQUIRED.</p>
-              <p>&copy; 2026 VIVI CBT SYSTEMS • SECURE EXAMINATION TERMINAL</p>
+              <p>&copy; 2026 KESIA COLLEGE OF NURSING SCIENCES • SECURE EXAMINATION TERMINAL</p>
             </div>
           </div>
         </body>
@@ -843,7 +834,7 @@ router.get("/public/download-result/:attemptId", async (req, res) => {
     if (!attempt.isReleased) return res.status(403).send("Result not yet released by admin");
 
     const candidate = await AppDataSource.getRepository(Candidate).createQueryBuilder("c")
-      .where("LOWER(c.examNumber) = LOWER(:examNumber)", { examNumber: attempt.userId })
+      .where("LOWER(c.matricNumber) = LOWER(:matricNumber)", { matricNumber: attempt.userId })
       .getOne();
     if (!candidate) return res.status(404).send("Candidate not found");
 
@@ -873,7 +864,7 @@ router.get("/public/download-result/:attemptId", async (req, res) => {
           <div class="slip">
             <div class="header">
               <div style="font-size: 40px; margin-bottom: 10px;">📊</div>
-              <p class="title">VIVI CBT SYSTEMS - OFFICIAL RESULT SLIP</p>
+              <p class="title">KESIA COLLEGE OF NURSING SCIENCES - OFFICIAL RESULT SLIP</p>
               <p style="font-size: 12px; color: #666;">Examination Session: 2026</p>
             </div>
 
@@ -883,8 +874,8 @@ router.get("/public/download-result/:attemptId", async (req, res) => {
                 <p class="value">${candidate.fullName}</p>
               </div>
               <div>
-                <p class="label">Examination Number</p>
-                <p class="value">${candidate.examNumber}</p>
+                <p class="label">Matriculation Number</p>
+                <p class="value">${candidate.matricNumber}</p>
               </div>
             </div>
 
@@ -912,7 +903,7 @@ router.get("/public/download-result/:attemptId", async (req, res) => {
 
             <div class="footer">
               <p>VERIFICATION CODE: ${attemptId.substring(0, 8).toUpperCase()}</p>
-              <p>This is a computer-generated result and remains the property of VIVI CBT Systems.</p>
+              <p>This is a computer-generated result and remains the property of Kesia College of Nursing Sciences.</p>
             </div>
           </div>
         </body>
@@ -969,7 +960,7 @@ router.post("/forgot-password", async (req, res) => {
     const mailSent = await sendEmailSafely({
       to: cleanEmail,
       subject: "🔑 Password Reset Request",
-      text: `Your VIVI CBT password reset token is: ${token}. Valid for 30 minutes.`,
+      text: `Your Kesia Nursing CBT password reset token is: ${token}. Valid for 30 minutes.`,
       html: `
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
         <div style="background-color: #f43f5e; padding: 30px; text-align: center;">

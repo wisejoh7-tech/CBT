@@ -13,15 +13,15 @@ async function testFlow() {
   const attemptRepo = AppDataSource.getRepository(Attempt);
 
   // 1. Create a dummy candidate
-  const examNumber = "TEST" + Math.floor(Math.random() * 10000);
+  const matricNumber = "TEST" + Math.floor(Math.random() * 10000);
   const candidate = candidateRepo.create({
-    examNumber,
+    matricNumber,
     fullName: "TEST CANDIDATE",
-    email: `${examNumber}@test.com`,
+    email: `${matricNumber}@test.com`,
     subjectCombination: ["Math", "English"]
   });
   await candidateRepo.save(candidate);
-  console.log(`✅ Created test candidate: ${examNumber}`);
+  console.log(`✅ Created test candidate: ${matricNumber}`);
 
   // 2. Schedule the candidate
   candidate.examVenue = "Main Hall, Zone A";
@@ -32,7 +32,7 @@ async function testFlow() {
 
   // 3. Create a completed attempt (simulating just finished)
   const attempt = attemptRepo.create({
-    userId: examNumber,
+    userId: matricNumber,
     examId: "exam-123",
     score: 85,
     totalPossible: 100,
@@ -62,7 +62,7 @@ async function testFlow() {
 
   // Clean up if desired, or keep for inspection
   console.log("\n--- Summary ---");
-  console.log(`Candidate ${examNumber} is scheduled for ${candidate.examDate} at ${candidate.examVenue}`);
+  console.log(`Candidate ${matricNumber} is scheduled for ${candidate.examDate} at ${candidate.examVenue}`);
   console.log(`Attempt ${attempt.id} isReleased: ${attempt.isReleased}`);
 
   await AppDataSource.destroy();

@@ -35,14 +35,14 @@ async function testResultReleaseNotificationPayload() {
 
   const dummyCandidate = new Candidate();
   dummyCandidate.id = "test-uuid-123";
-  dummyCandidate.examNumber = "VIVI/2026/001";
+  dummyCandidate.matricNumber = "Kesia/2026/001";
   dummyCandidate.fullName = "Jane Doe";
   dummyCandidate.email = "jane.doe@example.com";
   dummyCandidate.phoneNumber = "08012345678";
 
   const dummyAttempt = new Attempt();
   dummyAttempt.id = "attempt-uuid-456";
-  dummyAttempt.userId = dummyCandidate.examNumber;
+  dummyAttempt.userId = dummyCandidate.matricNumber;
   dummyAttempt.score = 88;
   dummyAttempt.totalPossible = 100;
   dummyAttempt.isReleased = true;
@@ -72,7 +72,7 @@ async function testResultReleaseNotificationPayload() {
   // Test notification execution for User fallback format
   const dummyUserCandidate = {
     id: "user-uuid-789",
-    examNumber: "VIVI/2026/002",
+    matricNumber: "Kesia/2026/002",
     fullName: "John Smith",
     email: "john.smith@example.com",
     phoneNumber: "09098765432"
@@ -85,7 +85,7 @@ async function testResultReleaseNotificationPayload() {
   console.log("--- Testing Edge Cases (null scores, malformed subjects) ---");
   const malformedAttempt = new Attempt();
   malformedAttempt.id = "attempt-uuid-edge";
-  malformedAttempt.userId = dummyCandidate.examNumber;
+  malformedAttempt.userId = dummyCandidate.matricNumber;
   malformedAttempt.score = undefined as any;
   malformedAttempt.totalPossible = undefined as any;
   malformedAttempt.results = {
