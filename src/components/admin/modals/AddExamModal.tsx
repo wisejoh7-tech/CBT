@@ -8,7 +8,7 @@ import { Label } from '@/lib/ui/label';
 interface AddExamModalProps {
   isOpen: boolean;
   onClose: () => void;
-  newExam: { title: string; subject: string; durationMinutes: number };
+  newExam: { title: string; subject: string; durationMinutes: number; assessmentType: 'OBJ' | 'OSCE' };
   setNewExam: (val: any) => void;
   offeredSubjects: any[];
   handleCreateExam: (e: React.FormEvent) => void;
@@ -54,6 +54,18 @@ export const AddExamModal: React.FC<AddExamModalProps> = ({
               required
               className="h-12 px-6 rounded-2xl bg-slate-50 font-bold shadow-inner text-xs"
             />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-[11px] font-black text-primary/40 tracking-widest uppercase">Assessment Component</Label>
+            <select
+              value={newExam.assessmentType}
+              onChange={e => setNewExam({...newExam, assessmentType: e.target.value as 'OBJ' | 'OSCE'})}
+              className="w-full h-12 px-6 rounded-2xl bg-slate-50 border-2 border-primary/20 font-bold text-xs outline-none shadow-inner"
+              required
+            >
+              <option value="OBJ">OBJ — Objective Examination</option>
+              <option value="OSCE">OSCE — Objective Structured Clinical Examination</option>
+            </select>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[11px] font-black text-primary/40 tracking-widest uppercase">Session Duration (Minutes)</Label>

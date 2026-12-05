@@ -18,6 +18,19 @@ import { config } from "../lib/config";
 
 const router = Router();
 
+type AssessmentComponent = "OBJ" | "OSCE";
+
+function examMatchesCandidate(exam: Exam, candidate: Candidate): boolean {
+  const enrolledCourses = candidate.subjectCombination || [];
+  const enrolledComponents = candidate.examComponents?.length ? candidate.examComponents : ["OBJ", "OSCE"];
+  const courseMatches = enrolledCourses.some((course) =>
+    exam.subject.toLowerCase().includes(course.trim().toLowerCase()) ||
+    course.trim().toLowerCase().includes(exam.subject.toLowerCase())
+  );
+  const component = (exam.assessmentType || "OBJ") as AssessmentComponent;
+  return courseMatches && enrolledComponents.includes(component);
+}
+
 function validateQuestionPayload(payload: any): string | null {
   if (!payload || typeof payload.text !== "string" || payload.text.trim().length < 3) {
     return "Question text is required";
@@ -43,9 +56,13 @@ router.get("/", authenticateJWT, async (req, res) => {
   });
   const isStaff = ["admin", "super_admin", "reg_admin"].includes((req as any).user?.role);
   if (isStaff) return res.json(exams);
+  const matricNumber = (req as any).user?.matricNumber;
+  const candidate = matricNumber
+    ? await AppDataSource.getRepository(Candidate).findOneBy({ matricNumber })
+    : null;
   res.json(
     exams
-      .filter((exam) => exam.isActive && exam.questions?.length > 0)
+      .filter((exam) => exam.isActive && exam.questions?.length > 0 && !!candidate && examMatchesCandidate(exam, candidate))
       .map(({ questions, ...exam }) => exam)
   );
 });
@@ -508,14 +525,16 @@ router.post("/attempt", authenticateJWT, async (req: any, res) => {
     where: { isActive: true },
     relations: { questions: true },
   });
+  const candidate = await AppDataSource.getRepository(Candidate).findOneBy({ matricNumber: userId });
+  if (!candidate) return res.status(403).json({ message: "Student enrollment record not found." });
 
   if (examId === "unified") {
-    if (!activeExams.some((exam) => exam.questions?.length > 0)) {
+    if (!activeExams.some((exam) => exam.questions?.length > 0 && examMatchesCandidate(exam, candidate))) {
       return res.status(409).json({ message: "No examination has been configured by the administrator yet." });
     }
   } else {
     const exam = activeExams.find((item) => item.id === examId);
-    if (!exam || !exam.questions?.length) {
+    if (!exam || !exam.questions?.length || !examMatchesCandidate(exam, candidate)) {
       return res.status(409).json({ message: "This examination is not ready. The administrator must set its questions first." });
     }
   }
@@ -603,6 +622,7 @@ router.post("/attempt/:id/submit", authenticateJWT, async (req: any, res) => {
       // For unified exams, fetch candidate profile to get subjects
       const candidate = await AppDataSource.getRepository(Candidate).findOneBy({ matricNumber: attempt.userId });
       const subjectNames = candidate?.subjectCombination || [];
+      const assessmentTypes = candidate?.examComponents?.length ? candidate.examComponents : ["OBJ", "OSCE"];
 
       if (subjectNames.length > 0) {
         // Fetch questions from exams matching subjects with flexible case-insensitive matching
@@ -615,6 +635,7 @@ router.post("/attempt/:id/submit", authenticateJWT, async (req: any, res) => {
               });
             })
           )
+          .andWhere("exam.assessmentType IN (:...assessmentTypes)", { assessmentTypes })
           .andWhere("exam.isActive = :active", { active: true });
         questions = await query.getMany();
       }

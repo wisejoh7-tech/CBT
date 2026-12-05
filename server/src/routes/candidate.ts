@@ -224,6 +224,7 @@ router.get("/dashboard", authenticateJWT, async (req: any, res) => {
         examTime: candidate?.examTime,
         assignedExamId: candidate?.assignedExamId,
         subjectCombination: candidate?.subjectCombination,
+        examComponents: candidate?.examComponents,
         faceUrl: candidate?.faceUrl
       },
       attempts: processedAttempts
@@ -286,7 +287,8 @@ router.get("/print/:type", authenticateJWT, async (req: any, res) => {
           matricNumber: candidate.matricNumber,
           email: candidate.email,
           phone: candidate.phoneNumber,
-          subjects: candidate.subjectCombination
+          subjects: candidate.subjectCombination,
+          examComponents: candidate.examComponents
         },
         schedule: {
           venue: candidate.examVenue || "NOT ASSIGNED",

@@ -236,6 +236,7 @@ router.post("/candidate/register", async (req, res) => {
     address: z.string().optional().or(z.literal("")),
     faceUrl: z.string().optional().or(z.literal("")),
     admissionDocumentUrl: z.string().optional().or(z.literal("")),
+    examComponents: z.array(z.enum(["OBJ", "OSCE"])).optional(),
   });
 
   const validation = registerSchema.safeParse(req.body);
@@ -246,8 +247,15 @@ router.post("/candidate/register", async (req, res) => {
     });
   }
 
-  const { matricNumber: requestedMatricNumber, email, token, fullName, subjectCombination, dateOfBirth, password, phoneNumber, stateOfOrigin, lga, country, city, schoolAttended, address, faceUrl, admissionDocumentUrl } = validation.data;
+  const { matricNumber: requestedMatricNumber, email, token, fullName, subjectCombination, dateOfBirth, password, phoneNumber, stateOfOrigin, lga, country, city, schoolAttended, address, faceUrl, admissionDocumentUrl, examComponents } = validation.data;
   const isAdminCreated = token === 'ADMIN_OVERRIDE';
+  const selectedExamComponents: ("OBJ" | "OSCE")[] = examComponents || [];
+  if (!isAdminCreated && selectedExamComponents.length === 0) {
+    return res.status(400).json({ message: "Select at least one assessment component: OBJ or OSCE." });
+  }
+  const enrollmentComponents: ("OBJ" | "OSCE")[] = selectedExamComponents.length
+    ? selectedExamComponents
+    : ["OBJ", "OSCE"];
   const cleanPhone = phoneNumber.trim();
   const cleanRequestedMatric = requestedMatricNumber?.trim().toUpperCase() || "";
   const cleanEmail = (email?.trim() || `${cleanRequestedMatric || `student-${Date.now()}`}@student.kesia.local`).toLowerCase();
@@ -309,6 +317,7 @@ router.post("/candidate/register", async (req, res) => {
       admissionDocumentUrl,
       password: hashedPassword,
       subjectCombination,
+      examComponents: enrollmentComponents,
       dateOfBirth,
       status: "active",
       pin
@@ -1058,4 +1067,3 @@ router.post("/send-verification-email", async (req, res) => {
 });
 
 export default router;
-

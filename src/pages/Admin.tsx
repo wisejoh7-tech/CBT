@@ -164,7 +164,7 @@ export default function Admin() {
   const [showBulkAssign, setShowBulkAssign] = useState(false);
   const [editingCandidate, setEditingCandidate] = useState<Candidate | null>(null);
 
-  const [newExam, setNewExam] = useState({ title: '', subject: '', durationMinutes: 30 });
+  const [newExam, setNewExam] = useState({ title: '', subject: '', durationMinutes: 30, assessmentType: 'OBJ' as 'OBJ' | 'OSCE' });
   const [newQuestion, setNewQuestion] = useState({ text: '', options: ['', '', '', ''], correctOptionIndex: 0, topic: 'General', imageUrl: '' });
 
   const initialCandidateState = {

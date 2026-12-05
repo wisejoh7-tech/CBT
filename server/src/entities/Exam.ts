@@ -15,6 +15,9 @@ export class Exam {
   @Column({ type: "varchar", length: 100 })
   subject!: string;
 
+  @Column({ type: "varchar", length: 20, default: "OBJ" })
+  assessmentType!: "OBJ" | "OSCE";
+
   @Column({ type: "int" })
   durationMinutes!: number;
 

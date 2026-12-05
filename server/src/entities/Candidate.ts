@@ -80,6 +80,9 @@ export class Candidate {
   @Column("simple-array")
   subjectCombination!: string[];
 
+  @Column("simple-array", { default: "OBJ,OSCE" })
+  examComponents!: ("OBJ" | "OSCE")[];
+
   @Column({ type: "boolean", default: false })
   isFeePaid!: boolean;
 

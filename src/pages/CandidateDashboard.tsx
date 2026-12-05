@@ -472,6 +472,16 @@ export default function CandidateDashboard() {
                           </div>
                        </div>
 
+                       {/* Assessment Enrollment */}
+                       <div className="space-y-3">
+                          <p className="text-[10px] sm:text-[11px] font-black text-primary/40 tracking-[0.2em] uppercase">Assessment Enrollment</p>
+                          <div className="flex flex-wrap gap-2">
+                             {(dashboardData?.examComponents?.length ? dashboardData.examComponents : ['OBJ', 'OSCE']).map((component: string) => (
+                                <span key={component} className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-black tracking-widest">{component}</span>
+                             ))}
+                          </div>
+                       </div>
+
                        {/* Curriculum Selection Table */}
                        <div className="space-y-3">
                           <p className="text-[10px] sm:text-[11px] font-black text-primary/40 tracking-[0.2em] uppercase">Curriculum Selection</p>

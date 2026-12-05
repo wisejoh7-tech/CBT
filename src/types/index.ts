@@ -13,6 +13,7 @@ export interface UserProfile {
   loginMethod?: string;
   thumbprinted?: boolean;
   subjectCombination?: string[];
+  examComponents?: ('OBJ' | 'OSCE')[];
   stateOfOrigin?: string;
   lga?: string;
   schoolAttended?: string;
@@ -37,6 +38,7 @@ export interface Candidate {
   faceUrl?: string;
   admissionDocumentUrl?: string;
   subjectCombination: string[];
+  examComponents: ('OBJ' | 'OSCE')[];
   registrationDate: string;
   createdAt: string;
   pin?: string;
@@ -52,6 +54,7 @@ export interface Exam {
   title: string;
   description: string;
   subject: string;
+  assessmentType: 'OBJ' | 'OSCE';
   durationMinutes: number;
   totalQuestions: number;
   createdBy: string;

@@ -24,6 +24,7 @@ export default function CandidateRegister() {
     schoolAttended: 'Kesia College of Nursing Sciences',
     faceUrl: '',
     subjectCombination: [] as string[],
+    examComponents: [] as ('OBJ' | 'OSCE')[],
   });
 
   useEffect(() => {
@@ -40,6 +41,16 @@ export default function CandidateRegister() {
       ? prev.subjectCombination.filter(course => course !== name)
       : [...prev.subjectCombination, name],
   }));
+  const toggleExamComponent = (component: 'OBJ' | 'OSCE') => setFormData(prev => ({
+    ...prev,
+    examComponents: prev.examComponents.includes(component)
+      ? prev.examComponents.filter(item => item !== component)
+      : [...prev.examComponents, component],
+  }));
+  const selectAllCourses = () => setFormData(prev => ({
+    ...prev,
+    subjectCombination: courses.map(course => course.name),
+  }));
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -49,6 +60,10 @@ export default function CandidateRegister() {
     }
     if (!formData.subjectCombination.length) {
       toast.error('Select at least one nursing course.');
+      return;
+    }
+    if (!formData.examComponents.length) {
+      toast.error('Select OBJ, OSCE, or both assessment components.');
       return;
     }
     setLoading(true);
@@ -104,8 +119,13 @@ export default function CandidateRegister() {
               </div>
 
               <div className="rounded-2xl bg-primary/5 border border-primary/10 p-5">
-                <div className="flex items-center gap-3 mb-4"><BookOpen className="w-5 h-5 text-primary" /><div><h2 className="font-black text-sm text-slate-900">Nursing courses</h2><p className="text-xs text-slate-500">Courses are created and maintained by the administrator.</p></div></div>
+                <div className="flex items-start justify-between gap-3 mb-4"><div className="flex items-center gap-3"><BookOpen className="w-5 h-5 text-primary" /><div><h2 className="font-black text-sm text-slate-900">NMCN nursing courses</h2><p className="text-xs text-slate-500">Select every course you are enrolling for. The administrator publishes the approved Kesia/NMCN course catalog.</p></div></div>{courses.length > 0 && <button type="button" onClick={selectAllCourses} className="shrink-0 text-[9px] font-black tracking-widest uppercase text-primary hover:underline">Select all</button>}</div>
                 {courses.length ? <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{courses.map(course => <button type="button" key={course.id} onClick={() => toggleCourse(course.name)} className={cn('p-3 rounded-xl border text-left text-xs font-bold transition-all', formData.subjectCombination.includes(course.name) ? 'bg-primary text-white border-primary shadow-md' : 'bg-white border-primary/10 text-slate-600 hover:border-primary/40')}><span className="flex items-center gap-2">{formData.subjectCombination.includes(course.name) && <CheckCircle2 className="w-4 h-4" />}{course.name}</span></button>)}</div> : <p className="text-xs text-slate-500">No courses have been published yet. Please contact the administrator.</p>}
+              </div>
+
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-5">
+                <div className="flex items-center gap-3 mb-4"><CheckCircle2 className="w-5 h-5 text-emerald-600" /><div><h2 className="font-black text-sm text-slate-900">Assessment components</h2><p className="text-xs text-slate-600">Enroll for the computer-based OBJ examination, the practical OSCE examination, or both.</p></div></div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{(['OBJ', 'OSCE'] as const).map(component => <button type="button" key={component} onClick={() => toggleExamComponent(component)} className={cn('p-4 rounded-xl border-2 text-left transition-all', formData.examComponents.includes(component) ? 'bg-emerald-600 text-white border-emerald-600 shadow-md' : 'bg-white border-emerald-200 text-slate-700 hover:border-emerald-400')}><span className="font-black text-sm">{component}</span><span className="block text-[10px] mt-1 opacity-75">{component === 'OBJ' ? 'Objective examination' : 'Objective Structured Clinical Examination'}</span></button>)}</div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
