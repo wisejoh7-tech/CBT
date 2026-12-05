@@ -65,7 +65,7 @@ export default function Home() {
           {[
             { label: 'HOME', path: '/' },
             { label: 'LOGIN', path: '/candidate-login' },
-            { label: 'REGISTER', path: '/candidate-register' },
+            { label: 'STAFF ENROLLMENT', path: '/staff' },
             { label: 'RESULTS', path: '/results' }
           ].map((item) => (
             <button
@@ -101,7 +101,7 @@ export default function Home() {
               {[
                 { label: 'Home', path: '/' },
                 { label: 'Login', path: '/candidate-login' },
-                { label: 'Register', path: '/candidate-register' },
+                { label: 'Staff Enrollment', path: '/staff' },
                 { label: 'Results', path: '/results' }
               ].map((item) => (
                 <button

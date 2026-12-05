@@ -15,14 +15,6 @@ router.get("/", async (req, res) => {
       order: { name: "ASC" }
     });
 
-    // Safety auto-seed: If database is somehow empty, populate core subjects
-    if (subjects.length === 0) {
-      const defaults = ["English Language", "Mathematics", "Physics", "Chemistry", "Biology", "Economics", "Government"];
-      const seed = defaults.map(name => subjectRepo.create({ name, isActive: true }));
-      await subjectRepo.save(seed);
-      subjects = await subjectRepo.find({ order: { name: "ASC" } });
-    }
-
     res.json(subjects);
   } catch (error: any) {
     logger.error("Fetch subjects critical error:", error.message);
@@ -57,7 +49,7 @@ router.post("/", authenticateJWT, authorizeRoles("admin", "super_admin"), async 
 });
 
 // Release all subjects to Exam Player (Admin only)
-router.post("/release-all", authenticateJWT, authorizeRoles("admin", "super_admin", "reg_admin"), async (req: any, res) => {
+router.post("/release-all", authenticateJWT, authorizeRoles("admin", "super_admin"), async (req: any, res) => {
   try {
     const subjectRepo = AppDataSource.getRepository(Subject);
     const examRepo = AppDataSource.getRepository(Exam);
@@ -65,10 +57,7 @@ router.post("/release-all", authenticateJWT, authorizeRoles("admin", "super_admi
     // 1. Set all subjects to active
     let subjects = await subjectRepo.find();
     if (subjects.length === 0) {
-      const defaults = ["English Language", "Mathematics", "Physics", "Chemistry", "Biology", "Economics", "Government"];
-      const seed = defaults.map(name => subjectRepo.create({ name, isActive: true }));
-      await subjectRepo.save(seed);
-      subjects = await subjectRepo.find();
+      return res.status(400).json({ message: "Add the approved NMCN nursing courses before releasing the curriculum." });
     } else {
       for (const s of subjects) {
         if (!s.isActive) {

@@ -41,7 +41,7 @@ export default function CandidateLogin() {
               <div className="space-y-2"><Label className="text-[10px] font-black tracking-widest uppercase text-primary/50">Matriculation Number</Label><Input autoFocus value={matricNumber} onChange={e => setMatricNumber(e.target.value.toUpperCase())} placeholder="e.g. KCN/2026/001" className="h-14 rounded-2xl font-black tracking-widest uppercase" required /></div>
               <Button type="submit" disabled={loading} className="w-full h-14 rounded-2xl bg-primary text-white font-black tracking-widest">{loading ? 'VERIFYING...' : 'OPEN STUDENT DASHBOARD'}</Button>
             </form>
-            <div className="mt-8 pt-6 border-t border-primary/5 space-y-3"><Button variant="outline" onClick={() => navigate('/results')} className="w-full h-12 rounded-xl font-black text-[10px] tracking-widest"><Search className="w-4 h-4 mr-2" /> CHECK RELEASED RESULT</Button><p className="text-center text-xs text-slate-500">New student? <button onClick={() => navigate('/candidate-register')} className="font-black text-primary hover:underline">Register here</button></p></div>
+            <div className="mt-8 pt-6 border-t border-primary/5 space-y-3"><Button variant="outline" onClick={() => navigate('/results')} className="w-full h-12 rounded-xl font-black text-[10px] tracking-widest"><Search className="w-4 h-4 mr-2" /> CHECK RELEASED RESULT</Button><p className="text-center text-xs text-slate-500">Registration is handled by authorized Kesia College staff and administrators.</p></div>
           </div>
         </div>
       </main>

@@ -376,7 +376,9 @@ async function registerCandidate(req: any, res: any, forceAdmin = false) {
   }
 }
 
-router.post("/candidate/register", (req, res) => registerCandidate(req, res));
+router.post("/candidate/register", (_req, res) => {
+  res.status(403).json({ message: "Candidate registration is handled by authorized staff and administrators." });
+});
 
 // Staff registration uses the existing matriculation number and cannot be triggered by a client-side token alone.
 router.post(
@@ -494,7 +496,7 @@ router.post("/candidate/login-email", async (req, res) => {
 });
 
 // Staff/Admin Registration
-router.post("/register", async (req, res) => {
+router.post("/register", authenticateJWT, authorizeRoles("admin", "super_admin"), async (req, res) => {
   try {
     const { email, password, displayName, role } = req.body;
     if (!email) return res.status(400).json({ message: "Email is required" });
