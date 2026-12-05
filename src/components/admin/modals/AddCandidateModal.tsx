@@ -67,12 +67,12 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                 <h4 className="text-[9px] font-black tracking-widest text-primary/30 border-b border-primary/5 pb-2 uppercase">Security & Login</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label className="text-[9px] font-black text-primary/40 tracking-widest uppercase">Exam No. (Auto)</Label>
-                    <Input disabled placeholder="Auto-generated" className="h-11 px-4 rounded-xl bg-white/50 border-none font-bold shadow-inner text-xs opacity-50" />
+                    <Label className="text-[9px] font-black text-primary/40 tracking-widest uppercase">Matriculation Number *</Label>
+                    <Input value={newCandidate.matricNumber} onChange={e => setNewCandidate({...newCandidate, matricNumber: e.target.value.toUpperCase()})} placeholder="KCN/2026/001" required className="h-11 px-4 rounded-xl bg-white font-bold shadow-inner text-xs uppercase" />
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-[9px] font-black text-primary/40 tracking-widest uppercase">Email</Label>
-                    <Input type="email" placeholder="student@mail.com" value={newCandidate.email} onChange={e => setNewCandidate({...newCandidate, email: e.target.value})} required className="h-11 px-4 rounded-xl bg-white font-bold shadow-inner text-xs" />
+                    <Input type="email" placeholder="Optional" value={newCandidate.email} onChange={e => setNewCandidate({...newCandidate, email: e.target.value})} className="h-11 px-4 rounded-xl bg-white font-bold shadow-inner text-xs" />
                   </div>
                 </div>
 
@@ -80,7 +80,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   <div className="space-y-1.5">
                     <Label className="text-[9px] font-black text-primary/40 tracking-widest uppercase">Password</Label>
                     <div className="relative">
-                      <Input type={showPassword ? 'text' : 'password'} placeholder="Min 8" value={newCandidate.password} onChange={e => setNewCandidate({...newCandidate, password: e.target.value})} required className="h-11 px-4 pr-10 rounded-xl bg-white font-bold shadow-inner w-full text-xs" />
+                      <Input type={showPassword ? 'text' : 'password'} placeholder="Optional" value={newCandidate.password} onChange={e => setNewCandidate({...newCandidate, password: e.target.value})} className="h-11 px-4 pr-10 rounded-xl bg-white font-bold shadow-inner w-full text-xs" />
                       <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-primary/20 hover:text-primary transition-colors">
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -89,7 +89,7 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
                   <div className="space-y-1.5">
                     <Label className="text-[9px] font-black text-primary/40 tracking-widest uppercase">Confirm</Label>
                     <div className="relative">
-                      <Input type={showConfirmPassword ? 'text' : 'password'} placeholder="Repeat" value={newCandidate.confirmPassword} onChange={e => setNewCandidate({...newCandidate, confirmPassword: e.target.value})} required className="h-11 px-4 pr-10 rounded-xl bg-white font-bold shadow-inner w-full text-xs" />
+                      <Input type={showConfirmPassword ? 'text' : 'password'} placeholder="Optional" value={newCandidate.confirmPassword} onChange={e => setNewCandidate({...newCandidate, confirmPassword: e.target.value})} className="h-11 px-4 pr-10 rounded-xl bg-white font-bold shadow-inner w-full text-xs" />
                       <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-primary/20 hover:text-primary transition-colors">
                         {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -183,11 +183,18 @@ export const AddCandidateModal: React.FC<AddCandidateModalProps> = ({
           </div>
 
           <div className="space-y-4 pt-6 border-t-4 border-primary/5">
-            <Label className="text-[10px] font-black text-primary/40 tracking-widest block text-center uppercase underline decoration-primary/10 underline-offset-8">Curriculum Combination (Select 4)</Label>
+            <div className="flex items-center justify-between gap-3"><Label className="text-[10px] font-black text-primary/40 tracking-widest block uppercase underline decoration-primary/10 underline-offset-8">NMCN Course Enrollment</Label><button type="button" onClick={() => setNewCandidate({ ...newCandidate, subjectCombination: offeredSubjects.filter(s => s.isActive).map(s => s.name) })} className="text-[9px] font-black tracking-widest uppercase text-primary hover:underline">Select all courses</button></div>
             <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
               {offeredSubjects.filter(s => s.isActive).map(s => (
                 <button key={s.id} type="button" onClick={() => toggleCandidateSubject(s.name)} className={cn("h-10 rounded-xl border-2 font-black text-[9px] transition-all shadow-md flex items-center justify-center px-2 text-center uppercase", newCandidate.subjectCombination.includes(s.name) ? "bg-primary text-white border-primary shadow-primary/20 scale-105" : "bg-slate-50 border-primary/5 text-primary/30 hover:border-primary/20")}>{s.name}</button>
               ))}
+            </div>
+          </div>
+
+          <div className="space-y-4 pt-6 border-t-4 border-primary/5">
+            <Label className="text-[10px] font-black text-primary/40 tracking-widest block uppercase">Assessment Enrollment</Label>
+            <div className="grid grid-cols-2 gap-3">
+              {(['OBJ', 'OSCE'] as const).map(component => <button key={component} type="button" onClick={() => setNewCandidate({ ...newCandidate, examComponents: newCandidate.examComponents.includes(component) ? newCandidate.examComponents.filter((item: string) => item !== component) : [...newCandidate.examComponents, component] })} className={cn('h-14 rounded-xl border-2 text-left px-4 transition-all', newCandidate.examComponents.includes(component) ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 border-primary/5 text-primary/40')}><span className="block font-black text-xs">{component}</span><span className="text-[9px] opacity-75">{component === 'OBJ' ? 'Objective examination' : 'Objective Structured Clinical Examination'}</span></button>)}
             </div>
           </div>
 

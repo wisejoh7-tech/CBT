@@ -168,6 +168,7 @@ export default function Admin() {
   const [newQuestion, setNewQuestion] = useState({ text: '', options: ['', '', '', ''], correctOptionIndex: 0, topic: 'General', imageUrl: '' });
 
   const initialCandidateState = {
+    matricNumber: '',
     fullName: '',
     email: '',
     password: '',
@@ -182,6 +183,7 @@ export default function Admin() {
     schoolAttended: '',
     admissionDocumentUrl: '',
     subjectCombination: [] as string[],
+    examComponents: ['OBJ', 'OSCE'] as ('OBJ' | 'OSCE')[],
     faceUrl: '',
     examDate: '',
     examTime: ''
@@ -357,9 +359,7 @@ export default function Admin() {
     if (exists) {
       setNewCandidate({ ...newCandidate, subjectCombination: newCandidate.subjectCombination.filter(x => x !== subject) });
     } else {
-      if (newCandidate.subjectCombination.length < 4) {
-        setNewCandidate({ ...newCandidate, subjectCombination: [...newCandidate.subjectCombination, subject] });
-      }
+      setNewCandidate({ ...newCandidate, subjectCombination: [...newCandidate.subjectCombination, subject] });
     }
   };
 
@@ -373,24 +373,28 @@ export default function Admin() {
       toast.error("Biometric capture is required.");
       return;
     }
-    if (newCandidate.subjectCombination.length < 4) {
-      toast.error("Select exactly 4 subjects.");
+    if (!newCandidate.matricNumber.trim()) {
+      toast.error("Enter the candidate's existing matriculation number.");
+      return;
+    }
+    if (!newCandidate.subjectCombination.length) {
+      toast.error("Select at least one published NMCN course.");
       return;
     }
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-    if (!passwordRegex.test(newCandidate.password)) {
+    if (newCandidate.password && !passwordRegex.test(newCandidate.password)) {
       toast.error("Password must be at least 8 characters, include uppercase, lowercase, number and symbol.");
       return;
     }
 
     setLoading(true);
     try {
-      const payload = { ...newCandidate, token: 'ADMIN_OVERRIDE' };
+      const payload = { ...newCandidate };
       // Remove empty scheduling fields to avoid DB validation errors
       if (!payload.examDate) delete (payload as any).examDate;
       if (!payload.examTime) delete (payload as any).examTime;
 
-      const res = await apiFetch(getApiUrl('/auth/candidate/register'), {
+      const res = await apiFetch(getApiUrl('/auth/candidate/register-admin'), {
         method: 'POST',
         headers: { ...getHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

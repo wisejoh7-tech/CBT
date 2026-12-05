@@ -218,7 +218,7 @@ router.post("/candidate/send-token", async (req, res) => {
 });
 
 // Candidate Final Registration
-router.post("/candidate/register", async (req, res) => {
+async function registerCandidate(req: any, res: any, forceAdmin = false) {
   const registerSchema = z.object({
     matricNumber: z.string().trim().min(3, "Matriculation number is required").optional().or(z.literal("")),
     email: z.string().email("Invalid email address").optional().or(z.literal("")),
@@ -248,7 +248,7 @@ router.post("/candidate/register", async (req, res) => {
   }
 
   const { matricNumber: requestedMatricNumber, email, token, fullName, subjectCombination, dateOfBirth, password, phoneNumber, stateOfOrigin, lga, country, city, schoolAttended, address, faceUrl, admissionDocumentUrl, examComponents } = validation.data;
-  const isAdminCreated = token === 'ADMIN_OVERRIDE';
+  const isAdminCreated = forceAdmin;
   const selectedExamComponents: ("OBJ" | "OSCE")[] = examComponents || [];
   if (!isAdminCreated && selectedExamComponents.length === 0) {
     return res.status(400).json({ message: "Select at least one assessment component: OBJ or OSCE." });
@@ -269,7 +269,7 @@ router.post("/candidate/register", async (req, res) => {
       .getOne();
     if (existingEmail) return res.status(400).json({ message: "Email already registered" });
 
-    if (!isAdminCreated && !cleanRequestedMatric) {
+    if (!cleanRequestedMatric) {
       return res.status(400).json({ message: "Matriculation number is required" });
     }
 
@@ -374,7 +374,17 @@ router.post("/candidate/register", async (req, res) => {
     logger.error("Registration critical failure:", error);
     res.status(500).json({ message: "Registration failed", error: error.message || "Unknown server error" });
   }
-});
+}
+
+router.post("/candidate/register", (req, res) => registerCandidate(req, res));
+
+// Staff registration uses the existing matriculation number and cannot be triggered by a client-side token alone.
+router.post(
+  "/candidate/register-admin",
+  authenticateJWT,
+  authorizeRoles("admin", "super_admin", "reg_admin"),
+  (req, res) => registerCandidate(req, res, true)
+);
 
 // Candidate Login (Email or Matriculation Number / Password or PIN)
 router.post("/candidate/login-email", async (req, res) => {
