@@ -16,6 +16,8 @@ export class RenameCandidateIdentifiers1790000000000 implements MigrationInterfa
         IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'user' AND column_name = 'examNumber')
            AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'user' AND column_name = 'matricNumber')
         THEN ALTER TABLE "user" RENAME COLUMN "examNumber" TO "matricNumber"; END IF;
+        IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'user' AND column_name = 'matricNumber')
+        THEN ALTER TABLE "user" ADD COLUMN "matricNumber" character varying(100); END IF;
       END $$;
     `);
   }

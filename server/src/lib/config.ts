@@ -8,20 +8,26 @@ const PORT = Number(process.env.PORT) || 10000;
 console.log(`[BOOT] Initializing on PORT: ${PORT}`);
 console.log(`[BOOT] ENV Check: DB=${!!process.env.DATABASE_URL}, REDIS=${!!process.env.REDIS_URL}, JWT=${!!process.env.JWT_SECRET}`);
 
-const requiredEnv = [
-  'DATABASE_URL',
-  'JWT_SECRET'
-];
-
 const optionalEnv = [
   'REDIS_URL',
   'GEMINI_API_KEY'
 ];
 
-if (process.env.NODE_ENV === 'production') {
-  const missingRequired = requiredEnv.filter(k => !process.env[k]);
+const isProduction = process.env.NODE_ENV === 'production';
+const missingRequired = ['DATABASE_URL', 'JWT_SECRET'].filter(k => !process.env[k]);
+
+if (isProduction) {
   if (missingRequired.length > 0) {
-    console.warn(`[BOOT WARN] Missing recommended production environment variables: ${missingRequired.join(', ')}.`);
+    throw new Error(
+      `[BOOT FATAL] Missing required production environment variables: ${missingRequired.join(', ')}. ` +
+      'Configure a managed PostgreSQL DATABASE_URL and a strong JWT_SECRET before starting the service.'
+    );
+  }
+
+  if (/localhost|127\.0\.0\.1/i.test(process.env.DATABASE_URL || '')) {
+    throw new Error(
+      '[BOOT FATAL] DATABASE_URL points to localhost. Configure the external connection string for a persistent managed PostgreSQL database.'
+    );
   }
 
   const missingOptional = optionalEnv.filter(k => !process.env[k]);
@@ -29,8 +35,6 @@ if (process.env.NODE_ENV === 'production') {
     console.warn(`[BOOT WARN] Missing optional production environment variables: ${missingOptional.join(', ')}.`);
   }
 }
-
-const JWT_SECRET = process.env.JWT_SECRET || "kesia_nursing_cbt_default_jwt_secret_key_2026_production_fallback";
 
 export const config = {
   apiUrl: process.env.VITE_API_URL,
@@ -44,7 +48,7 @@ export const config = {
     port: Number(process.env.DB_PORT) || 5432,
   },
   redisUrl: process.env.REDIS_URL,
-  JWT_SECRET: process.env.JWT_SECRET || "default_jwt_secret_please_change_in_production",
+  JWT_SECRET: process.env.JWT_SECRET || "development-only-jwt-secret-change-me",
   resendApiKey: process.env.RESEND_API_KEY,
   resendFromEmail: process.env.RESEND_FROM_EMAIL || process.env.MAIL_USER,
   mail: {

@@ -27,6 +27,7 @@ import { CandidateSubscriber } from "./subscribers/CandidateSubscriber";
 // Migrations
 import { InitialMigration1717750000000 } from "./migrations/1717750000000-InitialMigration";
 import { UpdateEntities1786523765590 } from "./migrations/1786523765590-UpdateEntities";
+import { RenameCandidateIdentifiers1790000000000 } from "./migrations/1790000000000-RenameCandidateIdentifiers";
 
 if (!config.dbUrl && !config.db.host) {
   console.warn("⚠️ WARN: Neither DATABASE_URL nor DB_HOST is defined in environment variables.");
@@ -79,7 +80,11 @@ export const AppDataSource = new DataSource({
     BankStatement,
     BankStatementLine,
   ],
-  migrations: [InitialMigration1717750000000, UpdateEntities1786523765590],
+  migrations: [
+    InitialMigration1717750000000,
+    UpdateEntities1786523765590,
+    RenameCandidateIdentifiers1790000000000,
+  ],
   migrationsRun: true,
   subscribers: [
     SeatSubscriber,

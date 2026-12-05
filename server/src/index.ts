@@ -171,9 +171,11 @@ app.use(helmet({
 
 // --- 3. PRIORITY ROUTES ---
 app.get(["/health", "/api/health"], (req, res) => {
-  res.status(200).json({
-    status: "ok",
-    message: "Server is healthy",
+  const databaseReady = AppDataSource.isInitialized;
+  res.status(databaseReady ? 200 : 503).json({
+    status: databaseReady ? "ok" : "degraded",
+    database: databaseReady ? "connected" : "unavailable",
+    message: databaseReady ? "Server is healthy" : "Database is not ready",
   });
 });
 
@@ -326,6 +328,10 @@ async function initializeServices() {
       }
     }
 
+    if (!AppDataSource.isInitialized && config.NODE_ENV === "production") {
+      throw new Error("Production database initialization failed after 5 attempts.");
+    }
+
     // Redis Connection
     const isRedisConnected = await redisClient.connect();
     if (isRedisConnected) {
@@ -343,6 +349,9 @@ async function initializeServices() {
 
   } catch (criticalError) {
     console.error("FATAL: Background initialization failed", criticalError);
+    if (config.NODE_ENV === "production") {
+      process.exit(1);
+    }
   }
 }
 

@@ -1,25 +1,35 @@
-# Stage 1: Build
-FROM node:20-alpine AS build
+# Stage 1: Build frontend and backend
+FROM node:22.13-alpine AS build
+
 WORKDIR /app
+
 COPY package*.json ./
-RUN npm install
+COPY server/package*.json ./server/
+
+RUN npm ci
+RUN cd server && npm ci
+
 COPY . .
-RUN npx tsc
 
-# Stage 2: Production
-FROM node:20-alpine
+RUN npm run build
+RUN cd server && npx tsc
+
+# Stage 2: Production runtime
+FROM node:22.13-alpine
+
 WORKDIR /app
+
 COPY package*.json ./
-RUN npm install --omit=dev
+COPY server/package*.json ./server/
+RUN cd server && npm ci --omit=dev
+
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/server/dist ./server/dist
 
-# Create logs directory and set ownership
-RUN mkdir -p logs && chown -R node:node logs
-
-USER node
-
-ENV PORT=10000
 ENV NODE_ENV=production
+ENV PORT=10000
+
 EXPOSE 10000
 
+WORKDIR /app/server
 CMD ["node", "dist/index.js"]

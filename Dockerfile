@@ -1,5 +1,5 @@
-# Stage 1: Build Frontend and Backend
-FROM node:20-alpine AS build
+# Stage 1: Build frontend and backend
+FROM node:22.13-alpine AS build
 
 WORKDIR /app
 
@@ -7,9 +7,8 @@ WORKDIR /app
 COPY package*.json ./
 COPY server/package*.json ./server/
 
-# Install dependencies
-RUN npm install
-RUN cd server && npm install
+RUN npm ci
+RUN cd server && npm ci
 
 # Copy all source files
 COPY . .
@@ -18,8 +17,8 @@ COPY . .
 RUN npm run build
 RUN cd server && npx tsc
 
-# Stage 2: Production Runtime
-FROM node:20-alpine
+# Stage 2: Production runtime
+FROM node:22.13-alpine
 
 WORKDIR /app
 
@@ -27,8 +26,7 @@ WORKDIR /app
 COPY package*.json ./
 COPY server/package*.json ./server/
 
-# Install production dependencies for server
-RUN cd server && npm install --omit=dev
+RUN cd server && npm ci --omit=dev
 
 # Copy build artifacts
 COPY --from=build /app/dist ./dist
@@ -38,7 +36,7 @@ COPY --from=build /app/server/dist ./server/dist
 ENV NODE_ENV=production
 ENV PORT=10000
 
-EXPOSE 10000 80
+EXPOSE 10000
 
 WORKDIR /app/server
 
