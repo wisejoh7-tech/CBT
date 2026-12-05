@@ -55,10 +55,10 @@ export default function Home() {
       <div className="cbt-background" />
 
       {/* Navigation */}
-      <nav className="sticky top-0 w-full bg-white/90 backdrop-blur-md border-b border-primary/5 px-8 py-4 flex justify-between items-center z-[100]">
+      <nav className="sticky top-0 w-full bg-white/90 backdrop-blur-md border-b border-primary/5 px-4 sm:px-8 py-3 sm:py-4 flex justify-between items-center z-[100]">
         <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
           <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-primary/10">V</div>
-          <span className="font-black text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
+          <span className="font-black text-base sm:text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
         </div>
 
         <div className="hidden md:flex items-center gap-4 flex-wrap justify-end">
@@ -119,7 +119,7 @@ export default function Home() {
 
       {/* Hero Section */}
 
-      <header className="relative pt-20 pb-16 px-8 bg-slate-50/10 overflow-hidden min-h-[65vh] flex items-center">
+      <header className="relative pt-12 sm:pt-20 pb-10 sm:pb-16 px-4 sm:px-8 bg-slate-50/10 overflow-hidden min-h-[65vh] flex items-center">
 
         <div className="absolute inset-0 z-0 pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-r from-white via-white/20 to-transparent" />
@@ -133,11 +133,11 @@ export default function Home() {
                 <span className="text-[10px] font-black tracking-[0.2em] text-primary">Standard Examination Portal</span>
               </motion.div>
 
-              <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-3xl md:text-5xl font-black text-slate-900 tracking-tighter leading-tight mb-6">
+              <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="text-2xl sm:text-3xl md:text-5xl font-black text-slate-900 tracking-tighter leading-tight mb-5 sm:mb-6">
                 The Gold Standard <br/> <span className="text-primary">In CBT Excellence</span>
               </motion.h1>
 
-              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-sm md:text-base text-slate-600 font-medium mb-8 max-w-xl leading-relaxed">
+              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-[13px] sm:text-sm md:text-base text-slate-600 font-medium mb-6 sm:mb-8 max-w-xl leading-relaxed">
                 Welcome to Kesia College of Nursing Sciences, where cutting-edge technology meets academic excellence. Experience a secure, fair, and seamless examination environment.
               </motion.p>
 
@@ -154,7 +154,7 @@ export default function Home() {
             {/* Student Login Form Card */}
             <div className="lg:col-span-5 w-full max-w-md mx-auto">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                <Card className="p-6 md:p-8 bg-white rounded-[28px] border-2 border-primary/20 shadow-2xl relative overflow-hidden">
+                <Card className="p-5 sm:p-6 md:p-8 bg-white rounded-[28px] border-2 border-primary/20 shadow-2xl relative overflow-hidden">
                   <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
                     <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
                       <GraduationCap className="w-5 h-5" />

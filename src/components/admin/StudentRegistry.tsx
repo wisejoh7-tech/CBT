@@ -74,8 +74,9 @@ export const StudentRegistry: React.FC<StudentRegistryProps> = ({
                       <Button variant="ghost" size="icon" className="h-8 w-8 text-primary bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors" onClick={() => navigate(`/exam-slip/${c.matricNumber}`)}>
                         <Printer className="w-3.5 h-3.5" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-500 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors" onClick={() => handleDeleteCandidate(c.matricNumber)}>
-                        <Trash2 className="w-3.5 h-3.5" />
+                      <Button variant="ghost" size="sm" aria-label={`Delete ${c.fullName}`} title={`Delete ${c.fullName}`} className="h-8 px-2 text-rose-500 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors" onClick={() => handleDeleteCandidate(c.matricNumber)}>
+                        <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+                        <span className="text-[9px] font-black uppercase tracking-wide">Delete</span>
                       </Button>
                     </div>
                   </td>

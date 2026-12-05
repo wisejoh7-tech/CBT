@@ -47,11 +47,11 @@ export default function StaffLogin() {
     <div className="relative min-h-screen flex flex-col bg-slate-50/20 selection:bg-primary/10">
       <div className="cbt-background" />
       {/* Navigation */}
-      <nav className="sticky top-0 w-full bg-white/80 backdrop-blur-md border-b-2 border-primary/10 px-8 py-4 flex justify-between items-center z-[100] shadow-sm">
+      <nav className="sticky top-0 w-full bg-white/80 backdrop-blur-md border-b-2 border-primary/10 px-4 sm:px-8 py-3 sm:py-4 flex justify-between items-center z-[100] shadow-sm">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => navigate('/')}>
             <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-primary/20">V</div>
-            <span className="font-black text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
+            <span className="font-black text-base sm:text-xl tracking-tighter text-primary">Kesia Nursing CBT</span>
           </div>
           <div className="h-8 w-[1px] bg-primary/10 hidden md:block" />
           <div className="hidden md:flex items-center gap-2 text-primary/40">
@@ -70,16 +70,16 @@ export default function StaffLogin() {
         </div>
       </nav>
 
-      <div className="flex-1 flex flex-col items-center justify-center relative px-6 py-20">
+      <div className="flex-1 flex flex-col items-center justify-center relative px-4 sm:px-6 py-12 sm:py-20">
         <div className="absolute inset-0 z-0 pointer-events-none">
           <div className="cbt-background" />
           <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(var(--primary)_1.5px,transparent:1.5px)] [background-size:32px_32px] opacity-[0.05]" />
         </div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative z-10 w-full max-w-md">
-          <div className="text-center mb-10">
-            <div className="w-16 h-16 bg-white border-4 border-primary rounded-[20px] flex items-center justify-center mx-auto mb-6 shadow-xl">
-              <ShieldCheck className="w-10 h-10 text-primary" />
+          <div className="text-center mb-6 sm:mb-10">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-white border-4 border-primary rounded-[20px] flex items-center justify-center mx-auto mb-4 sm:mb-6 shadow-xl">
+              <ShieldCheck className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />
             </div>
             <h1 className="text-2xl font-black tracking-tighter text-primary leading-none mb-2 uppercase">STAFF LOGIN</h1>
             <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary/60">Portal Authorization Required</p>
@@ -87,8 +87,8 @@ export default function StaffLogin() {
 
           <div className="p-1.5 bg-primary/10 rounded-[28px]">
             <Card className="rounded-[18px] border-[1px] border-primary bg-white shadow-1xl shadow-primary/5 overflow-hidden">
-              <CardContent className="p-10 bg-white">
-                <form onSubmit={handleSubmit} className="space-y-8">
+                <CardContent className="p-6 sm:p-10 bg-white">
+                <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black text-primary/40 tracking-widest px-1"> Email Address / Username</Label>
                   <div className="relative group">
@@ -133,7 +133,7 @@ export default function StaffLogin() {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-14 bg-primary text-white hover:bg-primary/30 rounded-[11px] font-black tracking-widest text-[16px] shadow-2xl shadow-primary/20 border-none transition-all active:scale-95 mt-4"
+                  className="w-full h-12 sm:h-14 bg-primary text-white hover:bg-primary/30 rounded-[11px] font-black tracking-widest text-sm sm:text-base shadow-2xl shadow-primary/20 border-none transition-all active:scale-95 mt-4"
                 >
                   {loading ? "VERIFYING..." : "LOGIN"}
                 </Button>

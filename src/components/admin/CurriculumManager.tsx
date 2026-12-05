@@ -80,11 +80,14 @@ export const CurriculumManager: React.FC<CurriculumManagerProps> = ({
                   <td className="px-6 py-4 text-right">
                     <Button
                       variant="ghost"
-                      size="icon"
+                      size="sm"
                       onClick={() => handleDeleteSubject(s.id)}
-                      className="h-8 w-8 text-rose-500 hover:bg-rose-50 rounded-lg opacity-0 group-hover:opacity-100 transition-all"
+                      aria-label={`Delete ${s.name}`}
+                      title={`Delete ${s.name}`}
+                      className="h-8 px-2 text-rose-500 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+                      <span className="text-[9px] font-black uppercase tracking-wide">Delete</span>
                     </Button>
                   </td>
                 </tr>
